@@ -1,12 +1,11 @@
 # ============================================================
 # Kiki Loon · 自用主配置（脱敏分享版）
-# Version: 1.2 | 2026-11-13
+# Version: 1.3 | 2026-12-01
 # Maintainer: kiki | Repo: https://github.com/kiki0-zz/QX_rules
 # 根据已有配置整理；原始基础配置参考 Moli-X (github.com/Moli-X)
 # 注意：本文件没有订阅 token、本地代理凭据或 MITM 私钥。
 # 必须在自己手机上恢复机场订阅，并重新设置私有证书才能完整使用。
-# 插件有效条目从原文件按原顺序保留，不做增删或修改。
-# v1.2 图标版：23 个策略组均配置 img-url；只修改图标及版本说明。
+# 基于最新本机导出同步；移除私人凭据及私人站点、家庭网络专用插件。
 # ============================================================
 
 [General]
@@ -24,7 +23,7 @@ dns-server = system,223.5.5.5,119.29.29.29
 doh-server = https://223.5.5.5/dns-query
 
 # 网络本地绕过与工作环境例外：原有记录保留。
-skip-proxy = localhost,*.local,passenger.t3go.cn,e.crashlytics.com,captive.apple.com,app.yinxiang.com,injections.adguard.org,local.adguard.org,cable.auth.com,www.baidu.com,yunbusiness.ccb.com,10.0.0.0/8,100.64.0.0/10,127.0.0.1/32,169.254.0.0/16,172.16.0.0/12,192.168.0.0/16,224.0.0.0/4,240.0.0.0/4,::1/128,fc00::/7,fd00::/8,fe80::/10,ff00::/8,2001::/32,2001:db8::/32,2002::/16,::ffff:0:0:0:0/1,::ffff:128:0:0:0/1,teams.microsoft.com,deltaww.com.cn,book.yunzhan365.com
+skip-proxy = localhost,*.local,passenger.t3go.cn,e.crashlytics.com,captive.apple.com,app.yinxiang.com,injections.adguard.org,local.adguard.org,cable.auth.com,www.baidu.com,yunbusiness.ccb.com,10.0.0.0/8,100.64.0.0/10,127.0.0.1/32,169.254.0.0/16,172.16.0.0/12,192.168.0.0/16,224.0.0.0/4,240.0.0.0/4,::1/128,fc00::/7,fd00::/8,fe80::/10,ff00::/8,2001::/32,2001:db8::/32,2002::/16,::ffff:0:0:0:0/1,::ffff:128:0:0:0/1,teams.microsoft.com,book.yunzhan365.com
 bypass-tun = 10.0.0.0/8,100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,192.0.0.0/24,192.0.2.0/24,192.88.99.0/24,192.168.0.0/16,198.18.0.0/15,198.51.100.0/24,203.0.113.0/24,224.0.0.0/4,255.255.255.255/32
 real-ip = msftconnecttest.com,msftncsi.com,*.msftconnecttest.com,*.msftncsi.com,*.srv.nintendo.net,*.stun.playstation.net,xbox.*.microsoft.com,*.xboxlive.com,*.battlenet.com.cn,*.battlenet.com,*.blzstatic.cn,*.battle.net
 
@@ -43,7 +42,6 @@ wifi-access-socks5-port = 1235
 
 # 数据库与解析器：沿用原先稳定资源
 geoip-url = https://geodata.kelee.one/Country-Masaiki.mmdb
-ipasn-url = https://geodata.kelee.one/GeoLite2-ASN-P3TERX.mmdb
 resource-parser = https://github.com/sub-store-org/Sub-Store/releases/latest/download/sub-store-parser.loon.min.js
 
 [Remote Proxy]
@@ -72,7 +70,7 @@ hy2节点 = NameKeyword, FilterKey = "hy"
 # 请勿把恢复凭据后的文件提交至公开仓库。
 
 [Proxy Group]
-# 核心主策略：未命中任何规则的海外流量默认走美国候选；节点要在地区组内手动挑选
+# 核心主策略：未命中任何规则的海外流量走当前选定的主代理。
 主代理 = select,视频优选,全球节点,美国节点,日本节点,狮城节点,香港节点,台湾节点,local节点,DIRECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Final.png
 全球节点 = select,美国节点,日本节点,狮城节点,香港节点,台湾节点,local节点,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/European_Union.png
 美国节点 = select,美国,img-url = https://github.com/Moli-X/Tool/raw/X/Icon/Flag/Pixel144/United_States.png
@@ -83,30 +81,28 @@ hy2节点 = NameKeyword, FilterKey = "hy"
 # 你的自建节点已从分享版本剔除；恢复本地节点后可手动加入该组
 local节点 = select,美国节点,日本节点,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Server.png
 
-# 视频组：默认优先手动选中的美国节点；可随时切换日本/新加坡
-视频优选 = select,美国节点,视频自动备用,日本节点,狮城节点,local节点,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Streaming.png
-# 仅判断能否连接；并不检测 YouTube / Instagram / TikTok 的持续播放速度
-# 建议后续先缩减到 5～8 个实测优秀节点，再启用该自动备用组
-视频自动备用 = fallback,美国,狮城,日本,url = http://www.gstatic.com/generate_204,interval = 600,max-timeout = 3000,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Available.png
+# 视频组：手动选择地区节点。
+视频优选 = select,美国节点,日本节点,狮城节点,local节点,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Streaming.png
 
 # 应用策略：保留你熟悉的策略组名称，避免插件和规则找不到策略
 YouTube = select,视频优选,美国节点,日本节点,狮城节点,local节点,img-url = https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/youtube(2).png
-Tiktok = select,视频优选,美国节点,日本节点,狮城节点,local节点,img-url = https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/tiktok.png
+Tiktok = select,local节点,视频优选,美国节点,日本节点,狮城节点,img-url = https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/tiktok.png
 Instagram = select,视频优选,美国节点,日本节点,狮城节点,local节点,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Instagram.png
 Google = select,美国节点,日本节点,local节点,img-url = https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/google(2).png
 Telegram = select,日本节点,美国节点,local节点,img-url = https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/telegram(1).png
 Twitter = select,视频优选,美国节点,日本节点,local节点,img-url = https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/twitter(2).png
 Chatgpt = select,美国节点,日本节点,local节点,img-url = https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/chatgpt(white1).png
 Claude = select,美国节点,local节点,img-url = https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/claude(1).png
-Speedtest = select,美国节点,视频优选,日本节点,狮城节点,DIRECT,img-url = https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/speedtest(2).png
-# Ping0 独立测试策略：保留原美国节点为默认；添加新加坡、主代理、DIRECT 方便定位节点/源站问题
-# 注意 DIRECT 只用于诊断，测得的是本地出口 IP，不能用于评价代理节点纯净度
-ping0 = select,美国节点,日本节点,狮城节点,local节点,主代理,DIRECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cloudflare.png
+Speedtest = select,DIRECT,美国节点,日本节点,视频优选,狮城节点,local节点,img-url = https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/speedtest(2).png
+ip纯净度检测 = select,美国节点,日本节点,local节点,狮城节点,香港节点,台湾节点,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cloudflare.png
 movie = select,美国节点,日本节点,local节点,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Bili.png
 Qidian = select,DIRECT,img-url = https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/qidian.png
 海外服务 = select,全球节点,香港节点,台湾节点,美国节点,日本节点,狮城节点,img-url = https://github.com/Moli-X/Tool/raw/X/Icon/Flag/Pixel144/Macao.png
 
+
 [Remote Rule]
+https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/NetCoffee.list, policy=ip纯净度检测, tag=ip检测分流, enabled=true
+https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/Cloudflare.list, policy=日本节点, tag=cloudflare分流, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Instagram.list, policy=Instagram, tag=ins分流, enabled=true
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/Twitter.list, policy=Twitter, tag=Twitter分流, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Luokewangguo.list, policy=DIRECT, tag=洛克分流@kiki, enabled=true
@@ -133,7 +129,7 @@ https://github.com/Moli-X/Tool/raw/X/Loon/Rules/GitLab.list, policy=DIRECT, tag=
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/ChinaASN.list, policy=DIRECT, tag=ASN直连, enabled=true
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/AppleProxy.list, policy=海外服务, tag=苹果代理, enabled=true
 
-https://github.com/Moli-X/Tool/raw/X/Loon/Rules/GitHub.list, policy=日本节点, tag=github分流, enabled=true
+https://github.com/Moli-X/Tool/raw/X/Loon/Rules/GitHub.list, policy=美国节点, tag=github分流, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Spotify.list, policy=日本节点, tag=Spotify, enabled=true
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/Notion.list, policy=海外服务, tag=国外笔记, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Facebook.list, policy=Instagram, tag=Facebook分流, enabled=true
@@ -143,9 +139,9 @@ https://github.com/Moli-X/Tool/raw/X/Loon/Rules/HTTPDNS.Block.list, policy=REJEC
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/Reject.list, policy=REJECT, tag=广告列表, enabled=true
 
 [Rule]
-# 私人站点和既有业务例外（保留你的分流习惯）
-DOMAIN-SUFFIX,kikinode.top,DIRECT
-DOMAIN-SUFFIX,kikinode.site,DIRECT
+DOMAIN-SUFFIX,doubaninfo.com,DIRECT
+DOMAIN-SUFFIX,ping0.cc,ip纯净度检测
+# 公开站点与既有业务例外；私人域名请在本机添加。
 DOMAIN-SUFFIX,themoviedb.org,DIRECT
 DOMAIN-SUFFIX,tmdb.org,DIRECT
 DOMAIN-SUFFIX,ptzone.xyz,DIRECT
@@ -155,12 +151,6 @@ DOMAIN-SUFFIX,g2apay.com,DIRECT
 DOMAIN,hm.baidu.com,DIRECT
 DOMAIN,xs.gdt.qq.com,DIRECT
 DOMAIN,ii.gdt.qq.com,DIRECT
-# Ping0.cc 主站与子域名走同一个测试策略组
-DOMAIN-SUFFIX,ping0.cc,ping0
-# 如果 CF 验证始终循环，且请求日志确认 challenges.cloudflare.com 与 Ping0 主站走了不同出口，
-# 可临时启用下一行测试是否为出口不一致。该域名是 Cloudflare 公共验证服务，
-# 启用会影响其他网站的 CF 验证请求，测试完建议重新注释。
-# DOMAIN-SUFFIX,challenges.cloudflare.com,ping0
 DOMAIN,p14-buy.itunes.apple.com,海外服务
 # 使用代理兜底，不再将未命中流量强制发往日本
 GEOIP,CN,DIRECT
@@ -193,7 +183,6 @@ dl.l.google.com = server:119.29.29.29
 # 保留空区段，方便后续扩展。
 
 [Remote Script]
-https://raw.githubusercontent.com/Moli-X/Resources/main/Loon/Task.conf, tag=莫离脚本合集, enabled=false
 
 
 # 🟢>>>>>>>>>>>插件模块<<<<<<<<<<<<<<<🟢
@@ -205,7 +194,13 @@ https://raw.githubusercontent.com/Moli-X/Resources/main/Loon/Task.conf, tag=莫�
 # 保留空区段，方便后续扩展。
 
 [Plugin]
+https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Antigravity_Zh_Kiki.plugin, enabled=true
+https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Gemini_Desktop_Kiki.plugin, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Zhixing_Kiki.plugin, enabled=true
+https://kelee.one/Tool/Loon/Lpx/DingdongMaicai_remove_ads.lpx, enabled=false
+https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Cainiao_Kiki.plugin, enabled=true
+https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/IPRisk_Kiki.plugin, enabled=true
+https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/hongguo_ad_block.plugin, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/spotify.plugin, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/PTZone-Mobile.plugin, enabled=true
 https://kelee.one/Tool/Loon/Lpx/Remove_ads_by_keli.lpx, enabled=true
@@ -234,7 +229,6 @@ https://kelee.one/Tool/Loon/Lpx/KuaiDi100_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/JD_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/HantingHotels_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/MrHema_remove_ads.lpx, enabled=true
-https://kelee.one/Tool/Loon/Lpx/Umetrip_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/Amap_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/TaobaoTravel_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/DragonRead_remove_ads.lpx, enabled=true
@@ -243,7 +237,6 @@ https://kelee.one/Tool/Loon/Lpx/DiDi_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/Dewu_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/Damai_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/ColorfulClouds_remove_ads.lpx, enabled=true
-https://kelee.one/Tool/Loon/Lpx/Cainiao_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/BooHee_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/Bilibili_remove_ads.lpx, enabled=true
 https://kelee.one/Tool/Loon/Lpx/Beike_remove_ads.lpx, enabled=true
@@ -254,7 +247,6 @@ https://kelee.one/Tool/Loon/Lpx/XunLei_remove_ads.lpx, enabled=true
 http://script.hub/file/_start_/https://raw.githubusercontent.com/app2smile/rules/master/module/spotify.conf/_end_/spotify.sgmodule?type=qx-rewrite&n=Spotify%E4%BC%9A%E5%91%98%E8%A7%A3%E9%94%81%40app2smile+%E8%A7%A3%E9%94%81Premium%E4%BC%9A%E5%91%98&headers=User-Agent:surge&del=true&jqEnabled=true&target=loon-plugin&category=app2smile, enabled=true
 https://kelee.one/Tool/Loon/Lpx/Zhihu_remove_ads.lpx, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/AD_umetrip.plugin, enabled=true
-https://kelee.one/Tool/Loon/Lpx/DingdongMaicai_remove_ads.lpx, enabled=false
 https://kelee.one/Tool/Loon/Lpx/MaiMai_remove_ads.lpx, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/ADshayujizhang.plugin, enabled=true
 https://github.com/NSRingo/Maps/releases/latest/download/iRingo.Maps.plugin, enabled=true
