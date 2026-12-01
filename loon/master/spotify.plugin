@@ -1,34 +1,33 @@
-#!name=Spotify 去广告 · Kiki v12
-#!desc=Spotify 去播放广告、首页/搜索广告及部分 Premium 功能；增强 9.1.98+ 配置接口兼容，失效时请查看日志。
+#!name=Spotify 去广告 · Kiki v13
+#!desc=Spotify 首页视频广告与播放广告兼容修订；配置和首页缓存刷新、自维护首页脚本，失效时查看日志。
 #!author=kiki (参考 001ProMax、app2smile、devchristian1337)
 #!tag=去广告
 #!loon_version=3.5.1(983)
 #!homepage=https://github.com/kiki0-zz/QX_rules/blob/main/loon/master/spotify.plugin
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Spotify.png
-#!date=2026-11-12
-# v12: 替换旧版已过时的 Protobuf 响应处理；补齐较新版 Spotify 配置接口。
+#!date=2026-12-01
+# v13: 首页广告与播放广告兼容修订；不改分流、音频 CDN 或主配置。
 # 仅安装本插件：请关闭可莉、墨鱼或其他 Spotify 解锁/去广告插件，避免响应脚本互相覆盖。
 # 需要 Loon HTTPS 解密证书可信、MitM 正常；更新插件后彻底退出 Spotify 并重新登录。
 # 音质不要设置“超高”。客户端或服务端更新后可能失效，不保证所有广告都能移除。
-# 依赖的第三方 JS（devchristian1337 / app2smile）由其作者维护，未复制到本仓库。
+# 首页脚本由 kiki 维护；其他第三方脚本仍由原作者维护。
 
 [Rule]
 # 只阻断 Spotify 自身的 QUIC，避免原 v11 全局 UDP/443 拦截影响其他 App。
 AND, ((DOMAIN-SUFFIX, spotify.com), (PROTOCOL, QUIC)), REJECT
 
 [Rewrite]
-# 删除条件缓存请求头：避免服务端返回 304 而跳过 Protobuf 修改。
-^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/user-customization-service\/v1\/customize(?:\?[^#]*)?$ header-del if-none-match
-# Spotify 9.1.98+ 的配置/账号属性接口。
-^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes)(?:\?[^#]*)?$ header-del if-none-match
+# 清理配置和首页的条件缓存，避免 304 沿用未处理的数据。
+^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes)\/?(?:\?[^#]*)?$ header-del if-none-match if-modified-since
+^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/casita\/v\d+\/home(?:[/?]|$) header-del if-none-match if-modified-since
 
 # 广告相关接口：仅匹配 Spotify spclient，避免误拦截其他产品。
 # pendragon 返回空 JSON，降低异常响应引发播放失败的概率。
 ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/pendragon\/ reject-dict
 # 播放广告、开屏广告、会员推广接口。
-^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:ads\/|ad-logic\/|[^?#]*\/ad-on-app-open|premium-marketing\/upsellOffer) reject
+^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:ads(?:[/?]|$)|ad-logic(?:[/?]|$)|[^?#]*\/ad-on-app-open(?:[/?]|$)|premium-marketing\/upsellOffer(?:[/?]|$)) reject
 # 广告回传接口返回 HTTP 200 空响应。
-^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/gabo-receiver-service reject-200
+^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/gabo-receiver-service(?:[/?]|$) reject-200
 
 [Script]
 # 兼容歌手/专辑列表在 iPhone 上的展示。
@@ -36,12 +35,12 @@ http-request ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\
 
 # 清理新版首页、搜索页与滚动列表中的广告内容，数据格式不匹配时原样放行。
 http-response ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/browsita\/v\d+\/browse script-path=https://raw.githubusercontent.com/devchristian1337/loon-plugins/main/Scripts/Spotify/spot-NoSearchAd.js, requires-body=true, binary-body-mode=true, timeout=15, tag=Spotify 搜索广告
-http-response ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/casita\/v\d+\/home\/ script-path=https://raw.githubusercontent.com/devchristian1337/loon-plugins/main/Scripts/Spotify/spot-NoHomeAd.js, requires-body=true, binary-body-mode=true, timeout=15, tag=Spotify 首页广告
+http-response ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/casita\/v\d+\/home(?:[/?]|$) script-path=https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/js/spotify-home-kiki.js, requires-body=true, binary-body-mode=true, timeout=15, tag=Spotify 首页广告
 http-response ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/scrollsita\/v\d+\/scroll\/spotify script-path=https://raw.githubusercontent.com/devchristian1337/loon-plugins/main/Scripts/Spotify/spot-NoScrollAd.js, requires-body=true, binary-body-mode=true, timeout=15, tag=Spotify 信息流广告
 
 # 只使用一套 Protobuf 补丁，避免可莉/app2smile 重复修改同一响应。
-http-response ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize)(?:\?[^#]*)?$ script-path=https://raw.githubusercontent.com/devchristian1337/loon-plugins/main/Scripts/Spotify/spot-proto-ev3.js, requires-body=true, binary-body-mode=true, timeout=15, tag=Spotify 权限配置
-http-response ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes)(?:\?[^#]*)?$ script-path=https://raw.githubusercontent.com/devchristian1337/loon-plugins/main/Scripts/Spotify/spot-proto-ev3.js, requires-body=true, binary-body-mode=true, timeout=15, tag=Spotify 新版配置
+http-response ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize)\/?(?:\?[^#]*)?$ script-path=https://raw.githubusercontent.com/devchristian1337/loon-plugins/main/Scripts/Spotify/spot-proto-ev3.js, requires-body=true, binary-body-mode=true, timeout=15, tag=Spotify 权限配置
+http-response ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes)\/?(?:\?[^#]*)?$ script-path=https://raw.githubusercontent.com/devchristian1337/loon-plugins/main/Scripts/Spotify/spot-proto-ev3.js, requires-body=true, binary-body-mode=true, timeout=15, tag=Spotify 新版配置
 
 [MitM]
 hostname = spclient.wg.spotify.com, *spclient.spotify.com
