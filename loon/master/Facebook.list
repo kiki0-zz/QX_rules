@@ -1,6 +1,7 @@
 # NAME: Facebook · Kiki Stable
 # AUTHOR: kiki
-# UPDATED: 2026-11-12
+# UPDATED: 2026-12-02
+# TOTAL: 36
 # FORMAT: Loon remote rules; choose the outbound policy when subscribing.
 # SCOPE: Facebook + Facebook Messenger (including Photos, Videos, Reels, and login).
 # POLICY: Keep API, media CDN, and chat on one stable proxy policy when diagnosing slow loading.
@@ -44,3 +45,19 @@ DOMAIN-SUFFIX,facebooklive.com
 # Intentionally not included: instagram.com, cdninstagram.com, whatsapp.com,
 # whatsapp.net, threads.net, oculus.com, IP-ASN 32934, DOMAIN-KEYWORD,facebook.
 # If you already use separate Instagram / WhatsApp rules, this avoids stealing their traffic.
+
+# 2026-12-02: targeted upstream additions; retain existing rules and policy.
+# Source: https://github.com/Repcz/Tool/blob/X/Loon/Rules/Facebook.list
+DOMAIN-SUFFIX,aboutfacebook.com
+DOMAIN-SUFFIX,facebook.design
+DOMAIN-SUFFIX,facebookbrand.net
+DOMAIN-SUFFIX,facebookconnect.com
+DOMAIN-SUFFIX,fbrell.com
+DOMAIN-SUFFIX,fbworkmail.com
+DOMAIN-SUFFIX,messengerdevelopers.com
+DOMAIN-SUFFIX,freefacebook.com
+DOMAIN-SUFFIX,freefacebook.net
+DOMAIN-SUFFIX,fundraisingwithfacebook.com
+DOMAIN-SUFFIX,thefacebook.com
+DOMAIN-SUFFIX,thefacebook.net
+DOMAIN-SUFFIX,viewpointsfromfacebook.com
