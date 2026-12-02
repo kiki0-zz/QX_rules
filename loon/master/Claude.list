@@ -1,20 +1,14 @@
 # NAME: Claude
 # AUTHOR: kiki
-# UPDATED: 2026-08-21
+# UPDATED: 2026-12-02
+# TOTAL: 7
+# Source: https://code.claude.com/docs/en/network-config
+# Shared hcaptcha, Google storage and GitHub hosts are intentionally not claimed by Claude; align policies if sign-in or integrations need a common egress.
 
-# --- Claude (Anthropic) 核心分流 ---
-
-# 网页端与 API 主域名
-DOMAIN-SUFFIX, claude.ai
-DOMAIN-SUFFIX, anthropic.com
-
-# 静态资源、图片及文件上传
-DOMAIN-SUFFIX, claudeusercontent.com
-
-# 2026 新增：Claude Code (Web & CLI) 相关
-DOMAIN-SUFFIX, anthropic.sh
-DOMAIN, code.claude.com
-
-# 统计与性能监控 (可选，若无法登录建议加上)
-DOMAIN-KEYWORD, anthropic-static
-DOMAIN, statsig.anthropic.com
+DOMAIN-SUFFIX,claude.ai
+DOMAIN-SUFFIX,anthropic.com
+DOMAIN-SUFFIX,claudeusercontent.com
+DOMAIN-SUFFIX,anthropic.sh
+DOMAIN-KEYWORD,anthropic-static
+DOMAIN-SUFFIX,claude.com
+DOMAIN-SUFFIX,claudemcpcontent.com
