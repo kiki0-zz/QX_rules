@@ -1,7 +1,7 @@
 # NAME: TikTok
 # AUTHOR: kiki
 # UPDATED: 2026-12-02
-# TOTAL: 31
+# TOTAL: 58
 # Sources: https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Loon/TikTok/TikTok.list ; https://github.com/v2ray/domain-list-community/blob/master/data/tiktok
 # Avoid broad snssdk.com and ipstatp.com (shared domestic services). Other shared overseas CDN suffixes retained for playback compatibility; inspect logs before adding shared domains.
 
@@ -36,3 +36,33 @@ DOMAIN-SUFFIX,ttwebview.com
 DOMAIN,p16-tiktokcdn-com.akamaized.net
 DOMAIN,lf16-effectcdn.byteeffecttos-g.com
 DOMAIN,lf16-pkgcdn.pitaya-clientai.com
+
+# 2026-12-02: targeted upstream additions; retain existing rules and policy.
+# Source: https://github.com/Repcz/Tool/blob/X/Loon/Rules/TikTok.list
+DOMAIN-SUFFIX,ttlivecdn.com
+DOMAIN-SUFFIX,tlivecdn.com
+DOMAIN-SUFFIX,tlivepush.com
+DOMAIN-SUFFIX,ttoversea.net
+DOMAIN-SUFFIX,ttoverseaus.net
+DOMAIN-SUFFIX,bytefcdn-oversea.com
+DOMAIN-SUFFIX,bytefcdn-ttpeu.com
+DOMAIN-SUFFIX,byteoversea.net
+DOMAIN-SUFFIX,byteintl.com
+DOMAIN-SUFFIX,byteintl.net
+DOMAIN-SUFFIX,bytetcdn.com
+DOMAIN-SUFFIX,ttapis.com
+DOMAIN-SUFFIX,ttdns2.com
+DOMAIN-SUFFIX,tiktokcdn-eu.net
+DOMAIN-SUFFIX,tiktokcdn-in.com
+DOMAIN-SUFFIX,tiktok-usts.net
+DOMAIN-SUFFIX,tiktokstaticb.com
+DOMAIN-SUFFIX,tiktokglobalshop.com
+DOMAIN-SUFFIX,tiktokglobalshopv.com
+DOMAIN-SUFFIX,tiktokshop.com
+DOMAIN,lf19-pkgcdn.pitaya-clientai.com
+DOMAIN,lf16-campaign.ttlstatic.com
+DOMAIN,p1-tt-ipv6.byteimg.com
+DOMAIN,p1-tt.byteimg.com
+DOMAIN,p26-tt.byteimg.com
+DOMAIN,p3-tt-ipv6.byteimg.com
+DOMAIN,p9-tt.byteimg.com
