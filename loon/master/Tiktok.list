@@ -1,38 +1,38 @@
 # NAME: TikTok
 # AUTHOR: kiki
-# UPDATED: 2026-08-21
+# UPDATED: 2026-12-02
+# TOTAL: 31
+# Sources: https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Loon/TikTok/TikTok.list ; https://github.com/v2ray/domain-list-community/blob/master/data/tiktok
+# Avoid broad snssdk.com and ipstatp.com (shared domestic services). Other shared overseas CDN suffixes retained for playback compatibility; inspect logs before adding shared domains.
 
-# --- TikTok 核心分流 ---
-
-# > User-Agent 匹配
-USER-AGENT, TikTok*
-
-# > 核心域名及短链接
-DOMAIN-SUFFIX, tiktok.com
-DOMAIN-SUFFIX, tiktokv.com
-DOMAIN-SUFFIX, tik-tokapi.com
-DOMAIN-SUFFIX, t.tiktok.com
-DOMAIN-SUFFIX, vt.tiktok.com
-
-# > 视频流 CDN 与静态资源
-DOMAIN-SUFFIX, tiktokcdn.com
-DOMAIN-SUFFIX, tiktokcdn-us.com
-DOMAIN-SUFFIX, tiktokd.org
-DOMAIN-SUFFIX, tiktokd.t.akamai.net
-DOMAIN-SUFFIX, tiktokv.com.c.footprint.net
-DOMAIN-KEYWORD, tiktokcdn
-
-# > 字节跳动海外节点域名 (ByteDance Oversea)
-DOMAIN-SUFFIX, byteoversea.com
-DOMAIN-SUFFIX, ibytedtos.com
-DOMAIN-SUFFIX, ibyteimg.com
-DOMAIN-SUFFIX, ipstatp.com
-DOMAIN-SUFFIX, sgpstatp.com
-DOMAIN-SUFFIX, snssdk.com
-
-# > Musical.ly (历史遗留域名，仍在使用)
-DOMAIN-SUFFIX, muscdn.com
-DOMAIN-SUFFIX, musical.ly
-
-# > 兜底关键词
-DOMAIN-KEYWORD, tiktok
+USER-AGENT,TikTok*
+DOMAIN-SUFFIX,tiktok.com
+DOMAIN-SUFFIX,tiktokv.com
+DOMAIN-SUFFIX,tik-tokapi.com
+DOMAIN-SUFFIX,tiktokcdn.com
+DOMAIN-SUFFIX,tiktokcdn-us.com
+DOMAIN-SUFFIX,tiktokd.org
+DOMAIN-SUFFIX,tiktokd.t.akamai.net
+DOMAIN-SUFFIX,tiktokv.com.c.footprint.net
+DOMAIN-KEYWORD,tiktokcdn
+DOMAIN-SUFFIX,byteoversea.com
+DOMAIN-SUFFIX,ibytedtos.com
+DOMAIN-SUFFIX,ibyteimg.com
+DOMAIN-SUFFIX,sgpstatp.com
+DOMAIN-SUFFIX,muscdn.com
+DOMAIN-SUFFIX,musical.ly
+DOMAIN-KEYWORD,tiktok
+DOMAIN-SUFFIX,tiktokv.us
+DOMAIN-SUFFIX,tiktokv.eu
+DOMAIN-SUFFIX,tiktokcdn-eu.com
+DOMAIN-SUFFIX,tiktokd.net
+DOMAIN-SUFFIX,tiktokmusic.app
+DOMAIN-SUFFIX,ttwstatic.com
+DOMAIN-SUFFIX,tiktokw.us
+DOMAIN-SUFFIX,tiktokw.eu
+DOMAIN-SUFFIX,byteintlapi.com
+DOMAIN-SUFFIX,bytegecko-i18n.com
+DOMAIN-SUFFIX,ttwebview.com
+DOMAIN,p16-tiktokcdn-com.akamaized.net
+DOMAIN,lf16-effectcdn.byteeffecttos-g.com
+DOMAIN,lf16-pkgcdn.pitaya-clientai.com
