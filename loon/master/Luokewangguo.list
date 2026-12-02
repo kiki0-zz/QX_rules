@@ -1,22 +1,18 @@
 # NAME: Luokewangguo
 # AUTHOR: kiki
-# UPDATED: 2026-08-21
+# UPDATED: 2026-12-02
+# TOTAL: 10
+# Conservative direct routes for existing game-related infrastructure; keep the original HTTPDNS /32.
+# Remove blanket Tencent QQ/cloud domains and /16; other shared CDN and game SDK suffixes are retained for compatibility.
+# No verified game traffic capture available: check Loon logs and add exact game hosts if needed.
 
-# 洛克王国：世界
-
-# 腾讯 HTTPDNS
 IP-CIDR,182.254.116.117/32,no-resolve
-IP-CIDR,182.254.0.0/16,no-resolve
-
-# 游戏及腾讯服务
 DOMAIN-SUFFIX,anticheatexpert.com
-DOMAIN-SUFFIX,qq.com
-DOMAIN-SUFFIX,tencent.com
 DOMAIN-SUFFIX,gtimg.com
 DOMAIN-SUFFIX,gtimg.cn
 DOMAIN-SUFFIX,qpic.cn
 DOMAIN-SUFFIX,gcloudcs.com
 DOMAIN-SUFFIX,gcloudsdk.com
-DOMAIN-SUFFIX,myqcloud.com
 DOMAIN-SUFFIX,tcdnos.com
 DOMAIN-SUFFIX,wegame.com
+DOMAIN-SUFFIX,roco.qq.com
