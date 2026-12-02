@@ -1,26 +1,21 @@
 # NAME: Qidian
 # AUTHOR: kiki
-# UPDATED: 2026-08-21
+# UPDATED: 2026-12-02
+# TOTAL: 13
+# Keep existing DIRECT/REJECT intent; the subscription policy is DIRECT in the current repository config.
+# Do not reject Bugly crash reporting globally. Remaining Tencent ad hosts are shared with other apps; verify effective policy in Loon request logs.
+# No changes to ad-blocking plugins.
 
-# > 起点读书 (核心域名放行/分流)
-DOMAIN-SUFFIX, qidian.com, DIRECT
-DOMAIN-SUFFIX, qdmm.com, DIRECT
-DOMAIN-SUFFIX, qdstatic.com, DIRECT
-DOMAIN-SUFFIX, yuewen.com, DIRECT
-DOMAIN-SUFFIX, readnovel.com, DIRECT
-DOMAIN-SUFFIX, hongxiu.com, DIRECT
-DOMAIN-SUFFIX, xs8.cn, DIRECT
-DOMAIN-SUFFIX, webnovel.com, DIRECT
-
-# > 广告及数据上报 (优化后，保障福利中心广告正常加载)
-DOMAIN-SUFFIX, adstats.tencent.com, REJECT
-DOMAIN-SUFFIX, gdt.qq.com, REJECT
-DOMAIN-SUFFIX, bugly.qq.com, REJECT
-
-# 针对福利视频广告的精准放行 (必须直连，否则广告打不开)
-DOMAIN, tangram.e.qq.com, DIRECT
-DOMAIN, oth.str.mdt.qq.com, DIRECT
-DOMAIN, wximg.wxs.qq.com, DIRECT
-
-# 如果你原本的规则后面有统一的 REJECT 策略，可以保留下面这行拦截非核心的 e.qq.com
-# DOMAIN-SUFFIX, e.qq.com, REJECT
+DOMAIN-SUFFIX,qidian.com,DIRECT
+DOMAIN-SUFFIX,qdmm.com,DIRECT
+DOMAIN-SUFFIX,qdstatic.com,DIRECT
+DOMAIN-SUFFIX,yuewen.com,DIRECT
+DOMAIN-SUFFIX,readnovel.com,DIRECT
+DOMAIN-SUFFIX,hongxiu.com,DIRECT
+DOMAIN-SUFFIX,xs8.cn,DIRECT
+DOMAIN-SUFFIX,webnovel.com,DIRECT
+DOMAIN,adstats.tencent.com,REJECT
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN,tangram.e.qq.com,DIRECT
+DOMAIN,oth.str.mdt.qq.com,DIRECT
+DOMAIN,wximg.wxs.qq.com,DIRECT
