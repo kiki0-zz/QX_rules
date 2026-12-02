@@ -1,8 +1,10 @@
 # NAME: YouTube
 # AUTHOR: kiki
-# UPDATED: 2026-08-21
+# UPDATED: 2026-12-02
+# TOTAL: 32
+# Source: https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Loon/YouTube/YouTube.list
+# YouTube-specific routes before Google; avoid gvt1/gvt2 blanket domains and Google IP ranges, which are shared by other Google products.
 
-# > YouTube
 DOMAIN-SUFFIX,googlevideo.com
 DOMAIN-SUFFIX,withyoutube.com
 DOMAIN-SUFFIX,youtu.be
@@ -15,3 +17,23 @@ DOMAIN-SUFFIX,yt.be
 DOMAIN-SUFFIX,ytimg.com
 DOMAIN,youtubei.googleapis.com
 DOMAIN,yt3.ggpht.com
+DOMAIN-SUFFIX,ggpht.com
+DOMAIN-SUFFIX,ggpht.cn
+DOMAIN-SUFFIX,youtubefanfest.com
+DOMAIN-SUFFIX,youtubego.com
+DOMAIN-SUFFIX,youtube.googleapis.com
+DOMAIN-SUFFIX,youtubeembeddedplayer.googleapis.com
+DOMAIN-SUFFIX,youtube.co.jp
+DOMAIN-SUFFIX,youtube.co.uk
+DOMAIN-SUFFIX,youtube.de
+DOMAIN-SUFFIX,youtube.fr
+DOMAIN-SUFFIX,youtube.jp
+DOMAIN-SUFFIX,youtube.kr
+DOMAIN-SUFFIX,youtube.ca
+DOMAIN-SUFFIX,youtube.com.au
+DOMAIN-SUFFIX,youtube.com.tw
+DOMAIN-SUFFIX,youtube.com.hk
+DOMAIN,video.google.com
+DOMAIN,wide-youtube.l.google.com
+DOMAIN,youtube-ui.l.google.com
+DOMAIN-KEYWORD,youtube
