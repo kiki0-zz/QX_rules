@@ -1,183 +1,56 @@
 # NAME: ChatGPT
 # AUTHOR: kiki
-# UPDATED: 2026-09-13
-# DESCRIPTION: OpenAI / ChatGPT 完整分流规则
-# Reference: OpenAI Official / Repcz / Blackmatrix7 / EAlyce / Keywos
-
-# ==================================================
-# ChatGPT / OpenAI 核心域名
-# ==================================================
+# UPDATED: 2026-12-02
+# TOTAL: 48
+# Official source: https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps
+# Core OpenAI suffixes cover WebSocket hosts including ws.chatgpt.com; allow TCP 443 and UDP proxy for Voice when supported.
+# Third-party shared domains narrowed to service hosts where known. Cloudflare challenge is shared: align AI policy selections if needed.
 
 DOMAIN-SUFFIX,chatgpt.com
 DOMAIN-SUFFIX,openai.com
 DOMAIN-SUFFIX,oaistatic.com
 DOMAIN-SUFFIX,oaiusercontent.com
 DOMAIN-SUFFIX,oaistatsig.com
-
 DOMAIN-SUFFIX,chat.com
 DOMAIN-SUFFIX,sora.com
 DOMAIN-SUFFIX,ai.com
-
-# ==================================================
-# OpenAI Auth / 登录
-# ==================================================
-
-DOMAIN-SUFFIX,auth.openai.com
-DOMAIN-SUFFIX,auth0.openai.com
-DOMAIN-SUFFIX,auth0.com
-
-DOMAIN-SUFFIX,setup.auth.openai.com
-
-# ==================================================
-# WorkOS 登录 / SSO
-# ==================================================
-
-DOMAIN-SUFFIX,workos.com
-DOMAIN-SUFFIX,workoscdn.com
-
-DOMAIN-SUFFIX,cdn.workos.com
-DOMAIN-SUFFIX,forwarder.workos.com
-DOMAIN-SUFFIX,setup.workos.com
-DOMAIN-SUFFIX,images.workoscdn.com
-
-DOMAIN-SUFFIX,workos.imgix.net
-
-# ==================================================
-# Cloudflare Challenge / 验证
-# ==================================================
-
-DOMAIN-SUFFIX,challenges.cloudflare.com
-
+DOMAIN,cdn.workos.com
+DOMAIN,forwarder.workos.com
+DOMAIN,setup.workos.com
+DOMAIN,images.workoscdn.com
+DOMAIN,workos.imgix.net
+DOMAIN,challenges.cloudflare.com
 DOMAIN,chat.openai.com.cdn.cloudflare.net
 DOMAIN,static.cloudflareinsights.com
-
-# ==================================================
-# ChatGPT Web / App
-# ==================================================
-
-DOMAIN-SUFFIX,chat.openai.com
-DOMAIN-SUFFIX,desktop.chat.openai.com
-DOMAIN-SUFFIX,android.chat.openai.com
-DOMAIN-SUFFIX,ios.chat.openai.com
-DOMAIN-SUFFIX,tcr9i.chat.openai.com
-
-# ChatGPT WebSocket
-DOMAIN,ws.chatgpt.com
-
-# ==================================================
-# OpenAI 文件 / 图片 / CDN
-# ==================================================
-
 DOMAIN-SUFFIX,openaimerge.com
 DOMAIN-SUFFIX,openaiapi-site.azureedge.net
 DOMAIN-SUFFIX,openaicom.imgix.net
-
 DOMAIN,openaicomproductionae4b.blob.core.windows.net
 DOMAIN,production-openaicom-storage.azureedge.net
 DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net
-
-# ==================================================
-# ChatGPT Voice / LiveKit
-# ==================================================
-
 DOMAIN-SUFFIX,chatgpt.livekit.cloud
 DOMAIN-SUFFIX,host.livekit.cloud
 DOMAIN-SUFFIX,turn.livekit.cloud
-
-# ==================================================
-# Statsig / Feature Flags
-# ==================================================
-
-DOMAIN-SUFFIX,oaistatsig.com
-
-DOMAIN-SUFFIX,statsig.com
-DOMAIN-SUFFIX,statsigapi.net
-
-DOMAIN-SUFFIX,api.statsig.com
-DOMAIN-SUFFIX,events.statsigapi.net
-
+DOMAIN,api.statsig.com
+DOMAIN,events.statsigapi.net
 DOMAIN-SUFFIX,featuregates.org
 DOMAIN-SUFFIX,featureassets.org
-
-# ==================================================
-# LaunchDarkly / 动态功能配置
-# ==================================================
-
-DOMAIN-SUFFIX,launchdarkly.com
-DOMAIN-SUFFIX,app.launchdarkly.com
-DOMAIN-SUFFIX,clientstream.launchdarkly.com
-DOMAIN-SUFFIX,events.launchdarkly.com
-
-# ==================================================
-# Arkose / CAPTCHA / 风控
-# ==================================================
-
+DOMAIN,app.launchdarkly.com
+DOMAIN,clientstream.launchdarkly.com
+DOMAIN,events.launchdarkly.com
 DOMAIN,openai-api.arkoselabs.com
 DOMAIN-SUFFIX,client-api.arkoselabs.com
-
-# ==================================================
-# Intercom
-# ==================================================
-
 DOMAIN-SUFFIX,intercom.io
 DOMAIN-SUFFIX,intercomcdn.com
 DOMAIN-SUFFIX,js.intercomcdn.com
-
-# ==================================================
-# SendGrid
-# ==================================================
-
 DOMAIN-SUFFIX,ct.sendgrid.net
-
-# ==================================================
-# Stripe
-# ==================================================
-
-DOMAIN-SUFFIX,stripe.com
-DOMAIN-SUFFIX,js.stripe.com
-
-# ==================================================
-# Sentry / Datadog / Segment
-# ==================================================
-
-DOMAIN-SUFFIX,sentry.io
-
-DOMAIN-SUFFIX,o207216.ingest.sentry.io
-DOMAIN-SUFFIX,o33249.ingest.sentry.io
-
+DOMAIN,js.stripe.com
+DOMAIN,o207216.ingest.sentry.io
+DOMAIN,o33249.ingest.sentry.io
 DOMAIN-SUFFIX,rum.browser-intake-datadoghq.com
 DOMAIN,browser-intake-datadoghq.com
 DOMAIN,browser-intake-us5-datadoghq.com
-
-DOMAIN-SUFFIX,segment.io
-DOMAIN-SUFFIX,observeit.net
-
-# ==================================================
-# Algolia
-# ==================================================
-
-DOMAIN-SUFFIX,algolia.net
-
-# ==================================================
-# Certificate / Trust
-# ==================================================
-
-DOMAIN-SUFFIX,identrust.com
-
-# ==================================================
-# 其他 OpenAI 兼容依赖
-# ==================================================
-
 DOMAIN-SUFFIX,prodregistryv2.org
-
-# ==================================================
-# Apple / ChatGPT iOS
-# ==================================================
-
 DOMAIN,humb.apple.com
-
-# ==================================================
-# OpenAI 关键词兜底
-# ==================================================
-
 DOMAIN-KEYWORD,openai
+DOMAIN,frontend-apps-multi-region.workos.com
