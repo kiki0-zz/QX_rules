@@ -1,0 +1,10 @@
+# NAME: TestFlight · Kiki Stable
+# AUTHOR: kiki
+# UPDATED: 2026-12-08
+# FORMAT: Loon remote rule list; choose policy on import (DIRECT recommended if reachable).
+# Sources: https://testflight.apple.com/ ; blackmatrix7/ios_rule_script rule/Loon/TestFlight/TestFlight.list
+# TestFlight invitation and API; beta.apple.com also serves Apple OS beta programs.
+# Shared App Store authentication and download CDN follow existing Apple rules.
+# No broad keyword, Apple-wide suffix, MITM or rewrite.
+DOMAIN-SUFFIX,testflight.apple.com
+DOMAIN,beta.apple.com
