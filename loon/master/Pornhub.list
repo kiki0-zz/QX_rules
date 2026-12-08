@@ -1,20 +1,13 @@
 # NAME: Pornhub
 # AUTHOR: kiki
-# UPDATED: 2026-08-21
+# UPDATED: 2026-12-08
+# TOTAL: 5
+# Reference: v2fly/domain-list-community data/pornhub; MetaCubeX/meta-rules-dat geo/geosite/pornhub.list.
+# Core service and dedicated CDN only; shared advertising hosts and broad keyword removed.
+# Shared third-party requests follow existing routing; verify in Loon logs if necessary.
 
-# > Pornhub
 DOMAIN-SUFFIX,pornhub.com
 DOMAIN-SUFFIX,pornhub.org
 DOMAIN-SUFFIX,pornhubpremium.com
-
-# > Pornhub CDN
 DOMAIN-SUFFIX,phncdn.com
 DOMAIN-SUFFIX,phprcdn.com
-
-# > Pornhub 页面依赖 / 广告框架
-DOMAIN-SUFFIX,trafficjunky.net
-DOMAIN-SUFFIX,trafficjunky.com
-DOMAIN-SUFFIX,etahub.com
-DOMAIN-SUFFIX,adtng.com
-
-DOMAIN-KEYWORD,pornhub
