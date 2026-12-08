@@ -1,0 +1,34 @@
+# NAME: Apple Intelligence · Kiki Stable
+# AUTHOR: kiki
+# UPDATED: 2026-12-08
+# FORMAT: Loon remote rule list; select policy when subscribing.
+# Official source: https://support.apple.com/en-us/101555 (Apple Intelligence, Siri, and Search)
+# Community references: ddgksf2013/Filter/AppleIntelligence.list (2026-09-17), v2fly/domain-list-community/data/apple-intelligence.
+# GOAL: PCC, Siri, search and Apple Intelligence extensions; no blanket Apple/iCloud/CDN proxy.
+# Use a stable supported-region policy with UDP support where applicable; no HTTPS interception.
+# Routing cannot override hardware, account or region eligibility.
+
+# Apple documented PCC and extension hosts
+DOMAIN,apple-relay.apple.com
+DOMAIN,apple-relay.cloudflare.com
+DOMAIN,apple-relay.fastly-edge.com
+DOMAIN,cp4.cloudflare.com
+
+# Apple documented Siri and search (also used by Spotlight and other Apple apps)
+DOMAIN,guzzoni.apple.com
+DOMAIN-SUFFIX,smoot.apple.com
+
+# Community compatibility: newer Siri API and relay endpoints
+DOMAIN,api-siri-prod.apple.com
+DOMAIN,apple-relay.akamaized.net
+DOMAIN,apple-relay.mask.apple-dns.net
+
+# Shared compatibility hosts retained from the previous ddgksf2013 rule.
+# gateway.icloud.com also carries CloudKit content and other assets.
+# gspe1-ssl.ls.apple.com may affect location-related features and region checks.
+DOMAIN,gateway.icloud.com
+DOMAIN,gspe1-ssl.ls.apple.com
+
+# Do not add whole apple.com, icloud.com, apple-cloudkit.com, cdn-apple.com,
+# mzstatic.com, apple-dns.net or mask.* Private Relay hosts.
+# ChatGPT domains remain in Chatgpt.list; align its selected exit if needed.
