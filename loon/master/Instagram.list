@@ -1,6 +1,8 @@
 # NAME: Instagram · Kiki Stable
 # AUTHOR: kiki
-# UPDATED: 2026-11-12
+# UPDATED: 2026-12-08
+# TOTAL: 17
+# 2026-12-08: compared Repcz, blackmatrix7 and v2fly; add engineering site only, avoid unrelated lookalike/follower sites.
 # FORMAT: Loon remote rule list; select policy when subscribing.
 # GOAL: Instagram API, images, Reels, Stories and DM routing.
 # SOURCES: Moli-X, Repcz, v2fly, MetaCubeX (2026-11-12), poohyeban.
@@ -23,6 +25,7 @@ DOMAIN-SUFFIX,instagr.am
 DOMAIN-SUFFIX,ig.me
 DOMAIN-SUFFIX,oninstagram.com
 DOMAIN-SUFFIX,instagram-brand.com
+DOMAIN-SUFFIX,instagram-engineering.com
 DOMAIN-SUFFIX,instagrampartners.com
 
 # Shared Meta media CDN used by both Instagram and Facebook.
