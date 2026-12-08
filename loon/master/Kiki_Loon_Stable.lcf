@@ -65,6 +65,9 @@ resource-parser = https://github.com/sub-store-org/Sub-Store/releases/latest/dow
 hy2节点 = NameKeyword, FilterKey = "hy"
 
 [Proxy]
+# Tailscale (Loon 3.5.4+). First use requires local web authorization; no private identity or auth key is stored here.
+# MagicDNS generates per-device rules and include-tun; do not select this private-only node for internet traffic.
+Tailscale = tailscale,hostname=loon,exit-node=none,accept-routes=true,accept-dns=false,magic-dns=true,allow-inbound=false,advertise-exit-node=false,exit-fake-ip=true,path-mode=auto,mtu=1280,idle-session-timeout=0,ip-mode=prefer-v4,udp=true,block-quic=true
 # 分享版主动移除三条本地节点的真实地址、端口、UUID、密码及公钥等。
 # 若需要重新启用个人 VLESS / Hysteria2 节点，请在 Loon 本机编辑此区段。
 # 请勿把恢复凭据后的文件提交至公开仓库。
@@ -104,9 +107,9 @@ Qidian = select,DIRECT,img-url = https://raw.githubusercontent.com/lige47/QuanX-
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/NetCoffee.list, policy=ip纯净度检测, tag=ip检测分流, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/Cloudflare.list, policy=日本节点, tag=cloudflare分流, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Instagram.list, policy=Instagram, tag=ins分流, enabled=true
-https://github.com/Moli-X/Tool/raw/X/Loon/Rules/Twitter.list, policy=Twitter, tag=Twitter分流, enabled=true
+https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Twitter.list, policy=Twitter, tag=X分流@kiki, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Luokewangguo.list, policy=DIRECT, tag=洛克分流@kiki, enabled=true
-https://raw.githubusercontent.com/ddgksf2013/Filter/refs/heads/master/AppleIntelligence.list, policy=Google, tag=苹果AI分流, enabled=true
+https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/AppleIntelligence.list, policy=Google, tag=苹果AI分流@kiki, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Qidian.list, policy=DIRECT, tag=起点分流@kiki, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Tiktok.list, policy=Tiktok, tag=Tiktok分流@kiki, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Claude.list, policy=Claude, tag=Claude分流@kiki, enabled=true
@@ -121,6 +124,7 @@ https://github.com/Moli-X/Tool/raw/X/Loon/Rules/TeamViewer.list, policy=DIRECT, 
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/AppStore.list, policy=DIRECT, tag=苹果商店, enabled=true
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/AppleID.list, policy=DIRECT, tag=苹果账号, enabled=true
 
+https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/TestFlight.list, policy=DIRECT, tag=TestFlight分流@kiki, enabled=true
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/Apple.list, policy=DIRECT, tag=苹果分流, enabled=true
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/DouYin.list, policy=DIRECT, tag=国内抖音, enabled=true
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/WeChat.list, policy=DIRECT, tag=微信分流, enabled=true
@@ -133,7 +137,6 @@ https://github.com/Moli-X/Tool/raw/X/Loon/Rules/GitHub.list, policy=美国节点
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Spotify.list, policy=日本节点, tag=Spotify, enabled=true
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/Notion.list, policy=海外服务, tag=国外笔记, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Facebook.list, policy=Instagram, tag=Facebook分流, enabled=true
-https://github.com/Moli-X/Tool/raw/X/Loon/Rules/TestFlight.list, policy=海外服务, tag=TestFlight, enabled=true
 
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/HTTPDNS.Block.list, policy=REJECT, tag=阻止常见DNS, enabled=true
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/Reject.list, policy=REJECT, tag=广告列表, enabled=true
