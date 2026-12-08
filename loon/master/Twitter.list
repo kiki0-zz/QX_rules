@@ -1,0 +1,44 @@
+# NAME: X / Twitter · Kiki Stable
+# AUTHOR: kiki
+# UPDATED: 2026-12-08
+# FORMAT: Loon remote rule list; select policy when subscribing.
+# SOURCES: Moli-X/Tool (X/Loon/Rules/Twitter.list), blackmatrix7/ios_rule_script (Loon/Twitter), v2fly/domain-list-community (data/twitter, data/xai).
+# GOAL: X app/web, login, media, links and related Grok access.
+# No ad blocking, MITM, broad keyword matching or unverified fixed IP ranges.
+
+# Core service, API and sign-in
+DOMAIN-SUFFIX,x.com
+DOMAIN-SUFFIX,twitter.com
+DOMAIN-SUFFIX,twitteroauth.com
+DOMAIN-SUFFIX,twttr.com
+DOMAIN-SUFFIX,twttr.net
+DOMAIN-SUFFIX,twitter.jp
+DOMAIN-SUFFIX,twitter.biz
+DOMAIN-SUFFIX,twitterinc.com
+DOMAIN-SUFFIX,twtrdns.net
+
+# Images, video, links and live streams
+DOMAIN-SUFFIX,twimg.com
+DOMAIN-SUFFIX,twimg.co
+DOMAIN-SUFFIX,twimg.org
+DOMAIN-SUFFIX,twvid.com
+DOMAIN-SUFFIX,t.co
+DOMAIN-SUFFIX,twitpic.com
+DOMAIN-SUFFIX,pscp.tv
+DOMAIN-SUFFIX,periscope.tv
+DOMAIN,twitter.map.fastly.net
+
+# Web tools, assets and related service endpoints
+DOMAIN-SUFFIX,tweetdeck.com
+DOMAIN-SUFFIX,cms-twdigitalassets.com
+DOMAIN-SUFFIX,twittercommunity.com
+DOMAIN-SUFFIX,twitterstat.us
+DOMAIN-SUFFIX,twitterflightschool.com
+DOMAIN-SUFFIX,ads-twitter.com
+DOMAIN-SUFFIX,tellapart.com
+
+# Grok / xAI: shared with standalone Grok; use the same policy if separately routed.
+DOMAIN-SUFFIX,grok.com
+DOMAIN-SUFFIX,x.ai
+
+# Legacy Vine and historic IP ranges intentionally omitted.
