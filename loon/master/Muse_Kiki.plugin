@@ -1,0 +1,38 @@
+#!name = Muse AI 分流（KK版）
+#!desc = v1.0 Muse App、网页、Meta 登录、Graph API、云端虚拟机及内容资源统一代理。请选择固定且可用的出口策略组；不修改主配置、不需要 MITM。
+#!author = kiki
+#!homepage = https://github.com/kiki0-zz/QX_rules
+#!tag = AI,分流
+#!date = 2026-12-09
+
+[Rule]
+# Muse / Meta AI core
+DOMAIN-SUFFIX,muse.ai,PROXY
+DOMAIN-SUFFIX,meta.ai,PROXY
+DOMAIN-SUFFIX,metaaivm.com,PROXY
+DOMAIN-SUFFIX,metaaiusercontent.com,PROXY
+DOMAIN-SUFFIX,ecto1usercontent.com,PROXY
+DOMAIN,meta-agents-apps.workers.dev,PROXY
+DOMAIN,ai.meta.com,PROXY
+DOMAIN,imagine.meta.com,PROXY
+
+# Shared Meta login and Graph endpoints (also used by other Meta apps)
+DOMAIN,auth.meta.com,PROXY
+DOMAIN,accountscenter.meta.com,PROXY
+DOMAIN,meta.graph.meta.com,PROXY
+DOMAIN,ar.graph.meta.com,PROXY
+DOMAIN,graph.facebook.com,PROXY
+DOMAIN,b-graph.facebook.com,PROXY
+DOMAIN,genai-graph.facebook.com,PROXY
+DOMAIN,graph-www.facebook.com,PROXY
+DOMAIN,payments-graph.facebook.com,PROXY
+DOMAIN,www.facebook.com,PROXY
+
+# Shared Meta media (may also match Instagram / Facebook)
+DOMAIN-SUFFIX,fbcdn.net,PROXY
+DOMAIN-SUFFIX,fbsbx.com,PROXY
+DOMAIN,fbcdn-a.akamaihd.net,PROXY
+
+# No blanket Meta/Facebook domain or ASN routing; no scripts or rewrites.
+# Sources: Meta Muse official website, public community endpoint checks, Android app analysis.
+# iOS live traffic not yet verified; account eligibility is not changed by this plugin.
