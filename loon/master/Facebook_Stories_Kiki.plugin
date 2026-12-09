@@ -1,0 +1,15 @@
+#!name=Facebook 快拍净化 · Kiki v1.0
+#!desc=实验版：尝试隐藏首页 Stories / Create story 快拍栏；保留普通帖子和 Reels，不改分流。
+#!author=kiki
+#!tag=界面净化
+#!loon_version=3.5.1(983)
+#!homepage=https://github.com/kiki0-zz/QX_rules/blob/main/loon/master/Facebook_Stories_Kiki.plugin
+#!date=2026-12-09
+# 仅处理 GraphQL JSON 响应，未知格式原样放行。未实机抓包验证。
+# 需开启 HTTPS 解密及信任证书；若首页异常，请关闭本插件。
+# 不新增分流、QUIC 阻断、登录修改或第三方数据上报。
+[Script]
+http-response ^https:\/\/(?:graph|b-graph)\.facebook\.com(?::443)?\/(?:v\d+(?:\.\d+)?\/)?graphql(?:[/?]|$) script-path=https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/js/facebook-stories-kiki.js, requires-body=true, timeout=10, tag=Facebook 快拍净化
+
+[MitM]
+hostname = graph.facebook.com, b-graph.facebook.com
