@@ -1,0 +1,29 @@
+# NAME: WhatsApp · Kiki Stable
+# AUTHOR: kiki
+# UPDATED: 2026-12-10
+# TOTAL: 9
+# FORMAT: Loon remote rule list; select outbound policy when subscribing.
+# SCOPE: WhatsApp mobile, web, messaging, media and Business.
+# SOURCES: v2fly/domain-list-community/data/whatsapp; blackmatrix7/ios_rule_script/rule/Loon/Whatsapp/Whatsapp.list (checked 2026-12-10).
+# Core service, chat, media CDN, status, call signaling and web.
+DOMAIN-SUFFIX,whatsapp.com
+DOMAIN-SUFFIX,whatsapp.net
+DOMAIN-SUFFIX,wa.me
+
+# Business and brand.
+DOMAIN-SUFFIX,whatsapp.biz
+DOMAIN-SUFFIX,whatsappbrand.com
+
+# Other WhatsApp domains from v2fly.
+DOMAIN-SUFFIX,whatsapp.cc
+DOMAIN-SUFFIX,whatsapp.info
+DOMAIN-SUFFIX,whatsapp.org
+DOMAIN-SUFFIX,whatsapp.tv
+
+# Shared Meta domains (graph.facebook.com, fbcdn.net, fbsbx.com, tfbnw.net, etc.)
+# are intentionally left to existing Facebook / Instagram rules.
+# Use the same stable proxy policy for all three subscriptions when possible.
+# Voice/video calls may use UDP and direct IP connections; domain rules cannot
+# guarantee full call routing. Enable UDP relay on the chosen node if supported.
+# No blanket Meta ASN, stale IP-CIDR ranges, broad keyword, bintray.com,
+# whatsapp-plus.* domains, HTTPS interception, or ad blocking.
