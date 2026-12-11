@@ -1,0 +1,12 @@
+# NAME: Tailscale · KK版
+# AUTHOR: kiki
+# UPDATED: 2026-12-11
+# TOTAL: 1
+# FORMAT: Loon remote rule list; select DIRECT when subscribing.
+# Tailscale public service domains, including controlplane, login and DERP hostnames.
+DOMAIN-SUFFIX,tailscale.com
+# If DIRECT is unreachable, select a single working non-Tailscale proxy, not a proxy chain.
+# Keep tailnet device addresses and MagicDNS (.ts.net) routed through the Tailscale node.
+# Does not force P2P, change SMB routing, or guarantee direct reachability.
+# References: https://tailscale.com/docs/reference/faq/firewall-ports
+# https://nsloon.app/docs/Node/#tailscale
