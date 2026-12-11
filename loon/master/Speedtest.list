@@ -1,13 +1,27 @@
 # NAME: Speedtest
 # AUTHOR: kiki
-# UPDATED: 2026-12-02
-# TOTAL: 6
-# Source: https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Loon/Speedtest/Speedtest.list
-# Ookla only. Independent test servers with custom hostnames or direct IPs may not match; use global mode for controlled all-traffic tests.
+# UPDATED: 2026-12-11
+# TOTAL: 11
+# Ookla + IP checks + FAST + Cloudflare Speed Test
+# Put this subscription above overlapping remote rules; local/plugin rules have higher priority.
+# FAST shares Netflix OCA hosts; other traffic to those hosts can also match.
+# Custom Ookla test servers or direct IPs may require global mode for controlled tests.
 
+# Ookla Speedtest
 USER-AGENT,SpeedTest*
 DOMAIN-KEYWORD,speedtest
 DOMAIN-SUFFIX,ooklaserver.net
 DOMAIN-SUFFIX,speedtest.co
 DOMAIN-SUFFIX,speedtest.net
 DOMAIN-SUFFIX,speedtestcustom.com
+
+# IP checks
+DOMAIN-SUFFIX,ip.net.coffee
+DOMAIN-SUFFIX,ping0.cc
+
+# FAST.com and Netflix OCA test servers
+DOMAIN-SUFFIX,fast.com
+DOMAIN-SUFFIX,oca.nflxvideo.net
+
+# Cloudflare Speed Test (including h3 and parallel test hosts)
+DOMAIN-SUFFIX,speed.cloudflare.com
