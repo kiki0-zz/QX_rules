@@ -1,0 +1,11 @@
+# NAME: Mahjong Soul / 雀魂麻将
+# AUTHOR: kiki
+# UPDATED: 2026-12-11
+# Game login, resources and gateways; select policy in Loon.
+DOMAIN-KEYWORD,mahjongsoul
+DOMAIN-KEYWORD,majsoul
+DOMAIN-KEYWORD,maj-soul
+DOMAIN-KEYWORD,catmjstudio
+# Yostar shared account and telemetry endpoints (may also affect other Yostar games)
+DOMAIN,en-sdk-api.yostarplat.com
+DOMAIN,udata-api-us.open.yo-star.com
