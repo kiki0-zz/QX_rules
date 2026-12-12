@@ -356,3 +356,22 @@
 .pzm-mobile #calendar .fc-event-title{font-size:12px;line-height:1.4}
 .pzm-mobile #calendar .fc-toolbar-title{font-size:18px!important}
 
+
+/* Compact torrent search: keep the native form and reveal secondary controls on demand. */
+.pzm-mobile .pzm-search.pzm-compact-search{margin:8px 0;padding:8px}
+.pzm-mobile .pzm-compact-search .pzm-search-input-cell>br,
+.pzm-mobile .pzm-compact-search .pzm-compact-empty-submit,
+.pzm-mobile .pzm-compact-search:not(.pzm-filters-open) .pzm-search-options,
+.pzm-mobile .pzm-compact-search:not(.pzm-filters-open) .pzm-search-choice-cell:not(.pzm-search-input-cell),
+.pzm-mobile .pzm-compact-search:not(.pzm-filters-open) .pzm-quick-filters,
+.pzm-mobile .pzm-compact-search:not(.pzm-suggestions-open) .pzm-search-posters,
+.pzm-mobile .pzm-empty-hotrail,.pzm-mobile .pzm-old-hot-heading{display:none!important}
+.pzm-mobile .pzm-compact-search .pzm-search-primary{display:flex;align-items:stretch;gap:8px;text-align:left}
+.pzm-mobile .pzm-compact-search .pzm-search-primary input[name="search"]{flex:1 1 0;min-width:0;width:0!important;max-width:100%;min-height:44px;margin:0;font-size:16px!important}
+.pzm-mobile .pzm-compact-search .pzm-search-primary [type="submit"]{flex:0 0 auto;width:auto!important;min-height:44px;padding:0 14px;margin:0;background:#0b737b;color:#fff;border:0;border-radius:9px}
+.pzm-mobile .pzm-compact-search .pzm-search-secondary{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pzm-mobile .pzm-compact-search .pzm-search-secondary button{width:auto;min-width:62px;min-height:44px;margin:0;padding:0 12px;border:0;border-radius:9px;background:#edf3f5;color:#29515e;font-size:14px!important}
+.pzm-mobile .pzm-compact-search .pzm-search-secondary button[aria-expanded="true"]{background:#dcecee;color:#0a5964}
+.pzm-mobile .pzm-compact-search .pzm-search-posters{display:flex;gap:8px;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;padding:6px 4px}
+.pzm-mobile .pzm-compact-search .pzm-search-posters>a{flex:0 0 76px}
+.pzm-mobile .pzm-compact-search .pzm-search-posters img{display:block;width:76px;height:104px;object-fit:cover;border-radius:7px}

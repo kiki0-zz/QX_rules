@@ -72,6 +72,25 @@ for(const view of ['index.php','torrents.php','torrents.php?page=1','torrents.ph
   if(view==='index.php'){d.querySelector('[data-pzm-home-section=chat] button').click();ok(!d.querySelector('[data-pzm-home-section=chat]').classList.contains('pzm-home-folded'),'Chat expands');equal(d.querySelector('#chat-text').getAttribute('value'),'草稿','Draft preserved');}
   x.window.__ptzoneMobile.restore();
 }
+// Compact search keeps native controls and restores the original placement.
+{
+  const x=boot('torrents.php'),d=x.document,form=x.nativeForm;
+  const filter=form.querySelector('[data-pzm-advanced]'),hot=form.querySelector('.pzm-suggestions-toggle');
+  equal(Array.from(form.querySelector('.pzm-search-primary').children,e=>e.getAttribute('type')),['text','submit'],'Native search and submit share the primary row');
+  equal(Array.from(form.querySelector('.pzm-search-secondary').children,e=>e.textContent),['筛选','热门'],'Two compact secondary buttons');
+  equal(filter.getAttribute('aria-expanded'),'false','Filters start collapsed');
+  equal(hot.getAttribute('aria-expanded'),'false','Popular starts collapsed');
+  equal(form.querySelectorAll('.pzm-search-posters>a[data-test-poster]').length,5,'All native posters move to the popular panel');
+  equal(d.querySelector('#native-popular .pzm-old-hot-heading').textContent,'热门','Original popular heading is folded with its rail');
+  filter.click();ok(form.classList.contains('pzm-filters-open'),'Filters open together');
+  const select=form.querySelector('select[name=spstate]');select.querySelector('option[value="2"]').setAttribute('selected','');
+  filter.click();equal(select.value,'2','Folding keeps native selected filters');
+  hot.click();ok(form.classList.contains('pzm-suggestions-open'),'Popular links and tags open together');
+  hot.click();equal(hot.getAttribute('aria-expanded'),'false','Popular closes without affecting filters');
+  select.querySelector('option[value="2"]').removeAttribute('selected');
+  x.window.__ptzoneMobile.restore();
+  equal(d.querySelector('table.mainouter').outerHTML,x.before,'Original controls and posters restored exactly');
+}
 // A native home widget can briefly render a loading row of another shape.
 {
   const x=boot('index.php'),d=x.document;
