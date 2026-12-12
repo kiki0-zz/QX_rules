@@ -34,7 +34,7 @@ function boot(view,options={}){
     disconnect(){this.observer.disconnect();}
   }
   class BrowserDOMParser {parseFromString(html){return normalizeTables(parseHTML(html).document);}}
-  const context=vm.createContext({window,document,location,navigator:{userAgent:'Mozilla/5.0 iPhone'},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},URL,URLSearchParams,MutationObserver:BrowserMutationObserver,DOMParser:BrowserDOMParser,AbortController,fetch:options.fetch,setTimeout,clearTimeout});
+  const context=vm.createContext({window,document,location,navigator:{userAgent:'Mozilla/5.0 iPhone'},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},URL,URLSearchParams,MutationObserver:BrowserMutationObserver,DOMParser:BrowserDOMParser,AbortController,fetch:options.fetch,setTimeout:options.setTimeout||setTimeout,clearTimeout});
   const nativeForm=document.querySelector('form[name=searchbox]'),nativeSelect=document.querySelector('select[name=spstate]'),bookmark=document.querySelector('a[id^=bookmark]'),nativeMode=document.querySelector('select[name=search_mode]');
   let downloads=0;
   for(const a of document.querySelectorAll('[data-test-download]'))a.addEventListener('click',e=>{e.preventDefault();downloads++;});
@@ -70,6 +70,27 @@ for(const view of ['index.php','torrents.php','torrents.php?page=1','torrents.ph
   if(view==='torrents.php'||view.startsWith('details')){x.bookmark.click();await delay(150);equal(x.bookmark.getAttribute('aria-label'),'已收藏','Async bookmark label sync');const selector=view.startsWith('details')?'.pzm-detail-actions>a[href*="download.php"]':'.pzm-actions a[data-test-download]';d.querySelector(selector).click();equal(x.downloads(),1,'Native download handler invoked exactly once');}
   if(view==='torrents.php'){d.querySelector('.pzm-description-toggle').click();equal(d.querySelectorAll('.pzm-description-open').length,1,'Description expand');equal(d.querySelector('.pzm-pagination a').getAttribute('href'),'?search=HDR&spstate=2&page=1','Native pager conditions preserved');d.querySelector('.pzm-page-select').click();ok(d.querySelector('.pzm-pager-open'),'Native page range expansion');d.querySelector('.pzm-sort img[alt=seeders]').alt='unknown';await delay(160);ok(x.window.__ptzoneMobile.active===false,'Unknown header fallback');ok(d.querySelector('.pzm-status').textContent.includes('原版'),'Fallback reason displayed');ok(Array.from(d.querySelectorAll('button')).find(b=>b.textContent==='菜单').hidden,'Inactive menu hidden');}
   if(view==='index.php'){d.querySelector('[data-pzm-home-section=chat] button').click();ok(!d.querySelector('[data-pzm-home-section=chat]').classList.contains('pzm-home-folded'),'Chat expands');equal(d.querySelector('#chat-text').getAttribute('value'),'草稿','Draft preserved');}
+  x.window.__ptzoneMobile.restore();
+}
+// A native home widget can briefly render a loading row of another shape.
+{
+  const x=boot('index.php'),d=x.document;
+  const widget=d.querySelector('[data-pzm-home-type=torrents]');
+  const unrelated=d.querySelector('[data-pzm-home-type=posts]');
+  ok(widget&&unrelated,'Home fixture has two known widgets');
+  const body=widget.tBodies[0],row=widget.rows[1],before=row.outerHTML;
+  const loading=d.createElement('tr');
+  loading.innerHTML='<td colspan="3">加载中</td>';
+  body.appendChild(loading);
+  await delay(180);
+  ok(x.window.__ptzoneMobile.active,'A changing home widget never switches the entire homepage back');
+  ok(!widget.classList.contains('pzm-home-list'),'Only the changing widget uses its native layout');
+  ok(!row.classList.contains('pzm-home-card') && !row.querySelector('[data-pzm-home-label]'),'Native fallback clears stale classes and field labels');
+  ok(unrelated.classList.contains('pzm-home-list') && d.querySelector('#pzm-account-panel') && d.querySelector('#pzm-quick'),'Other widgets and navigation remain active');
+  loading.remove();
+  await delay(180);
+  equal(row.outerHTML,before,'The same native widget row regains mobile formatting');
+  restore(x);
   x.window.__ptzoneMobile.restore();
 }
 // Native PHP can terminate before the rating/action/statistic cells. Model
@@ -202,6 +223,43 @@ for(const resolves of [true,false]){
   const x=boot('torrents.php?page=2',{html:serverPage(100,50),fetch:(url,options)=>{calls++;return new Promise((resolve,reject)=>options.signal.addEventListener('abort',()=>{aborted=true;reject(new Error('Aborted'));},{once:true}));}});
   await until(()=>calls===1,'Recovery request did not start');x.window.__ptzoneMobile.restore();await delay(10);
   ok(aborted,'Switching to original aborts pending recovery');equal(x.document.querySelector('table.mainouter').outerHTML,x.before,'Pending recovery cannot mutate a restored page');
+}
+// 22/50 on page three: time out once on the first segment, then recover
+// the same range without replacing the page, resetting filters, or duplicating IDs.
+{
+  const calls=[],cutIds=new Set([122]);
+  let segmentReads=0;
+  const x=boot('torrents.php?page=2&incldead=1&sort=4',{
+    html:serverPage(100,50,{cutIds}),
+    setTimeout:(fn,ms)=>setTimeout(fn,ms>=4000?35:ms),
+    fetch:async(url,options)=>{
+      const query=new URL(url).searchParams;
+      const size=Number(query.get('pageSize')||50),offset=Number(query.get('page'))*size;
+      calls.push([offset,size,query.get('incldead'),query.get('sort')]);
+      if(size!==50&&++segmentReads===1){
+        return new Promise((_resolve,reject)=>options.signal.addEventListener('abort',()=>reject(new Error('timeout')),{once:true}));
+      }
+      return {ok:true,text:async()=>serverPage(offset,size,{cutIds:size===50&&calls.length===1?cutIds:new Set()})};
+    }
+  });
+  await until(()=>x.document.querySelector('.pzm-partial-notice p')?.textContent.includes('22 / 50'),'Missing expected 22/50 progress');
+  await until(()=>visibleRows(x.document).length===50,'Transient segment timeout did not recover');
+  equal(calls.slice(0,3),[[100,50,'1','4'],[122,2,'1','4'],[122,2,'1','4']],'Retry requests the exact failed slice and retains filters');
+  equal(visibleIds(x.document),Array.from({length:50},(_,i)=>101+i),'Retry keeps all 50 IDs unique and sorted');
+  ok(x.document.querySelector('.pzm-partial-notice').hidden,'Success clears the warning without reload');
+  x.window.__ptzoneMobile.restore();
+  equal(x.document.querySelector('table.mainouter').outerHTML,x.before,'Retried recovery remains reversible');
+}
+for(const [status,maxAttempts,retryAfter] of [[503,2,null],[503,1,'10'],[401,1,null],[429,1,null]]){
+  let calls=0;
+  const x=boot('torrents.php?page=2',{
+    html:serverPage(100,50),
+    fetch:async()=>{calls++;return {ok:false,status,headers:{get:()=>retryAfter}};}
+  });
+  await until(()=>x.document.querySelector('.pzm-partial-notice p')?.textContent.includes('暂未返回列表'),'HTTP failure did not settle');
+  equal(calls,maxAttempts,'Retry transient errors once; do not retry authentication, rate limiting or Retry-After');
+  equal(visibleIds(x.document),Array.from({length:29},(_,i)=>101+i),'Failed retry leaves native records intact');
+  x.window.__ptzoneMobile.restore();
 }
 const ua='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1';
 // Response guards are run independently of the DOM renderer.
