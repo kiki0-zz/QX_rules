@@ -109,7 +109,6 @@ https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/Cloudflare.list, policy
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Instagram.list, policy=Instagram, tag=ins分流, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Twitter.list, policy=Twitter, tag=X分流@kiki, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Luokewangguo.list, policy=DIRECT, tag=洛克分流@kiki, enabled=true
-https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/AppleIntelligence.list, policy=Google, tag=苹果AI分流@kiki, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Qidian.list, policy=DIRECT, tag=起点分流@kiki, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Tiktok.list, policy=Tiktok, tag=Tiktok分流@kiki, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Claude.list, policy=Claude, tag=Claude分流@kiki, enabled=true
@@ -121,17 +120,12 @@ https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Telegram.li
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Google.list, policy=Google, tag=Google分流@kiki, enabled=true
 
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/TeamViewer.list, policy=DIRECT, tag=远程控制, enabled=true
-https://github.com/Moli-X/Tool/raw/X/Loon/Rules/AppStore.list, policy=DIRECT, tag=苹果商店, enabled=true
-https://github.com/Moli-X/Tool/raw/X/Loon/Rules/AppleID.list, policy=DIRECT, tag=苹果账号, enabled=true
 
-https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/TestFlight.list, policy=DIRECT, tag=TestFlight分流@kiki, enabled=true
-https://github.com/Moli-X/Tool/raw/X/Loon/Rules/Apple.list, policy=DIRECT, tag=苹果分流, enabled=true
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/DouYin.list, policy=DIRECT, tag=国内抖音, enabled=true
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/WeChat.list, policy=DIRECT, tag=微信分流, enabled=true
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/Lan.list, policy=DIRECT, tag=本地分流, enabled=true
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/GitLab.list, policy=DIRECT, tag=储存仓库, enabled=true
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/ChinaASN.list, policy=DIRECT, tag=ASN直连, enabled=true
-https://github.com/Moli-X/Tool/raw/X/Loon/Rules/AppleProxy.list, policy=海外服务, tag=苹果代理, enabled=true
 
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/GitHub.list, policy=美国节点, tag=github分流, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Spotify.list, policy=日本节点, tag=Spotify, enabled=true
@@ -154,7 +148,6 @@ DOMAIN-SUFFIX,g2apay.com,DIRECT
 DOMAIN,hm.baidu.com,DIRECT
 DOMAIN,xs.gdt.qq.com,DIRECT
 DOMAIN,ii.gdt.qq.com,DIRECT
-DOMAIN,p14-buy.itunes.apple.com,海外服务
 # 使用代理兜底，不再将未命中流量强制发往日本
 GEOIP,CN,DIRECT
 FINAL,主代理
@@ -276,6 +269,10 @@ https://github.com/Moli-X/Tool/raw/X/Loon/Plugin/Kelee/General.plugin, tag=配�
 https://github.com/Moli-X/Tool/raw/X/Loon/Plugin/Kelee/DNS.plugin, tag=DNS映射, enabled=true
 #https://github.com/Moli-X/Tool/raw/X/Loon/Plugin/Kelee/BlockAdvertisers.plugin, enabled=true
 https://github.com/Moli-X/Tool/raw/X/Loon/Plugin/Kelee/HTTPDNS.Block.plugin, enabled=true
+
+# Apple plugins: keep AI before general Apple to preserve separate Google and overseas policies.
+https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/AppleIntelligence_Kiki.plugin, proxy=Google, tag=苹果AI分流@kiki, enabled=true
+https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Apple_Kiki.plugin, proxy=海外服务, tag=苹果分流@kiki, enabled=true
 
 [MITM]
 # 私钥及口令已从分享版移除。需要 HTTPS Rewrite 时，在自己的 Loon 里重新生成/安装证书。

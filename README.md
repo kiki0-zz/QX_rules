@@ -63,6 +63,8 @@ https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/Qx/master/Chatgpt.list
 
 | 文件 | 内容 | 额外要求 |
 | --- | --- | --- |
+| [Apple_Kiki.plugin](loon/master/Apple_Kiki.plugin) | 苹果综合分流：App Store、账号、iCloud、系统更新、TestFlight 直连；限定的 News、TV+ 与 Private Relay 域名走代理 | 只含规则；插件 PROXY 选择「海外服务」 |
+| [AppleIntelligence_Kiki.plugin](loon/master/AppleIntelligence_Kiki.plugin) | 苹果 AI、Siri、搜索及 PCC；从 AppleIntelligence.list 迁移 | 只含规则；PROXY 选择原 Google 策略，排序在 Apple_Kiki.plugin 前 |
 | [AD_Hema.plugin](loon/master/AD_Hema.plugin) | 盒马广告和追踪拦截 | 仅规则段 |
 | [AD_didi.plugin](loon/master/AD_didi.plugin) | 滴滴广告、HTTPDNS 和页面配置处理 | 需要 MitM |
 | [AD_umetrip.plugin](loon/master/AD_umetrip.plugin) | 航旅纵横开屏广告处理 | 需要 MitM |
@@ -78,6 +80,13 @@ https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/spotify.plu
 ```
 
 将 `.list` 添加为 Loon 规则资源，将 `.plugin` 添加为 Loon 插件。
+
+### Apple 插件迁移（2026-12-19）
+
+- 将原莫离 AppStore、AppleID、Apple、AppleProxy 以及 Kiki 的 TestFlight、AppleIntelligence 六份订阅从主配置的远程规则移出；用两个插件接管。旧 Kiki .list 文件保留兼容，不再同时启用。
+- [Apple_Kiki.plugin](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Apple_Kiki.plugin) 的 PROXY 选择「海外服务」，仅用于具体的 Apple News、TV+、Private Relay 端点；商店、账号、CDN、普通 iCloud 和系统更新均 DIRECT。已移除本地 `p14-buy.itunes.apple.com,海外服务`，新插件明确设为 DIRECT。
+- [AppleIntelligence_Kiki.plugin](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/AppleIntelligence_Kiki.plugin) 的 PROXY 选择原 Google 策略组，并置于综合苹果插件前。两插件都不需要 MitM，不修改全局 DNS；如本机有其他本地规则或插件覆盖，查看 Loon 请求详情的实际命中策略。
+- 直连不保证下载提速，也不改变 Apple 账号区域及硬件/服务资格。若美区账号交易异常，可单独恢复原 p14-buy 本地规则作为回退。
 
 ### 节点 IP 风险检测（Kiki版）v0.7
 

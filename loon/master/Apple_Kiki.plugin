@@ -1,0 +1,93 @@
+#!name=苹果分流 @kiki
+#!desc=App Store、账号、系统更新、iCloud、TestFlight直连；Apple News、TV+及专用代理使用插件选择的海外策略。PROXY请选择「海外服务」；苹果AI插件放在本插件上方。
+#!author=kiki
+#!homepage=https://github.com/kiki0-zz/QX_rules
+#!category=Kiki 分流
+#!version=1.0
+
+# UPDATED: 2026-12-19
+# TOTAL: 65 (DIRECT 48, PROXY 17)
+# Replaces Moli-X AppStore, AppleID, Apple and AppleProxy remote lists and local p14-buy proxy rule.
+# TestFlight direct is included. Apple Intelligence is separate to preserve its Google strategy.
+# Apple Intelligence plugin MUST be above this plugin. Local rules still take precedence.
+# Sources: https://support.apple.com/zh-cn/101555 ; https://github.com/Moli-X/Tool/tree/X/Loon/Rules ; https://github.com/v2fly/domain-list-community/blob/master/data/apple-tvplus
+# No MITM, script, rewrite, DNS override, USER-AGENT, broad third-party CDN or fixed CDN IP.
+# DIRECT does not guarantee fast CDN routing; country/account eligibility is unchanged.
+
+[Rule]
+# Overseas services first: only narrowly scoped domains; select the 海外服务 policy for PROXY.
+# Apple News (region-specific services)
+DOMAIN,news-assets.apple.com,PROXY
+DOMAIN,news-client.apple.com,PROXY
+DOMAIN,news-edge.apple.com,PROXY
+DOMAIN,news-events.apple.com,PROXY
+DOMAIN-SUFFIX,news.apple.com,PROXY
+DOMAIN-SUFFIX,apple.news,PROXY
+
+# Apple TV+ (only media-specific hosts; no blanket iTunes proxy)
+DOMAIN,hls-svod.itunes.apple.com,PROXY
+DOMAIN,np-edge.itunes.apple.com,PROXY
+DOMAIN,play-edge.itunes.apple.com,PROXY
+DOMAIN,uts-api.itunes.apple.com,PROXY
+DOMAIN,tv.applemusic.com,PROXY
+DOMAIN-SUFFIX,hls-amt.itunes.apple.com,PROXY
+DOMAIN-SUFFIX,hls.itunes.apple.com,PROXY
+DOMAIN-SUFFIX,tv.apple.com,PROXY
+
+# iCloud Private Relay (only dedicated endpoints, not iCloud generally)
+DOMAIN,mask.icloud.com,PROXY
+DOMAIN,mask-h2.icloud.com,PROXY
+DOMAIN,mask-api.icloud.com,PROXY
+
+# App Store and TestFlight explicit direct rules
+DOMAIN,apps.apple.com,DIRECT
+DOMAIN,itunes.apple.com,DIRECT
+DOMAIN,p14-buy.itunes.apple.com,DIRECT
+DOMAIN-SUFFIX,testflight.apple.com,DIRECT
+DOMAIN,beta.apple.com,DIRECT
+# App Store assets, Apple Account, Apple system services and iCloud
+DOMAIN-SUFFIX,apps.apple.com,DIRECT
+DOMAIN-SUFFIX,itunes.apple.com,DIRECT
+DOMAIN-SUFFIX,mzstatic.com,DIRECT
+DOMAIN-SUFFIX,appstore.com,DIRECT
+DOMAIN-SUFFIX,appsto.re,DIRECT
+DOMAIN-SUFFIX,itunes.com,DIRECT
+DOMAIN-SUFFIX,cdn-apple.com,DIRECT
+DOMAIN-SUFFIX,aaplimg.com,DIRECT
+DOMAIN,account.apple.com,DIRECT
+DOMAIN,appleid.apple.com,DIRECT
+DOMAIN,appleid.cdn-apple.com,DIRECT
+DOMAIN,gsa.apple.com,DIRECT
+DOMAIN,idmsa.apple.com,DIRECT
+DOMAIN-SUFFIX,apple.com,DIRECT
+DOMAIN-SUFFIX,apple.cn,DIRECT
+DOMAIN-SUFFIX,apple.com.cn,DIRECT
+DOMAIN-SUFFIX,apple.co,DIRECT
+DOMAIN-SUFFIX,apple,DIRECT
+DOMAIN-SUFFIX,apple-mapkit.com,DIRECT
+DOMAIN-SUFFIX,icloud.com,DIRECT
+DOMAIN-SUFFIX,icloud.com.cn,DIRECT
+DOMAIN-SUFFIX,icloud-content.com,DIRECT
+DOMAIN-SUFFIX,apzones.com,DIRECT
+DOMAIN-SUFFIX,apple-cloudkit.com,DIRECT
+DOMAIN-SUFFIX,apple-livephotoskit.com,DIRECT
+DOMAIN-SUFFIX,apple-dns.net,DIRECT
+DOMAIN-SUFFIX,me.com,DIRECT
+DOMAIN-SUFFIX,apple.com.akadns.net,DIRECT
+DOMAIN-SUFFIX,apple-support.akadns.net,DIRECT
+DOMAIN-SUFFIX,apple.com.edgekey.net,DIRECT
+DOMAIN-SUFFIX,apple.com.edgekey.net.globalredir.akadns.net,DIRECT
+DOMAIN-SUFFIX,itunes.com.edgekey.net,DIRECT
+DOMAIN-SUFFIX,apple.com.cdn20.com,DIRECT
+DOMAIN-SUFFIX,apple.com.mwcloudcdn.com,DIRECT
+DOMAIN-SUFFIX,apple.com.mwcname.com,DIRECT
+DOMAIN,crl3.digicert.com,DIRECT
+DOMAIN,crl4.digicert.com,DIRECT
+DOMAIN,ocsp.digicert.cn,DIRECT
+DOMAIN,ocsp.digicert.com,DIRECT
+
+# Apple-documented address fallback, no forced DNS resolution
+IP-CIDR,17.0.0.0/8,DIRECT,no-resolve
+IP-CIDR6,2403:300::/32,DIRECT,no-resolve
+IP-CIDR6,2620:149::/32,DIRECT,no-resolve
+IP-CIDR6,2a01:b740::/32,DIRECT,no-resolve
