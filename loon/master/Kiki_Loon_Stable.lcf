@@ -106,7 +106,7 @@ Qidian = select,DIRECT,img-url = https://raw.githubusercontent.com/lige47/QuanX-
 [Remote Rule]
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/NetCoffee.list, policy=ip纯净度检测, tag=ip检测分流, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/Cloudflare.list, policy=日本节点, tag=cloudflare分流, enabled=true
-https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Instagram.list, policy=Instagram, tag=ins分流, enabled=true
+https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Meta.list, policy=Instagram, tag=Meta分流@kiki, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Twitter.list, policy=Twitter, tag=X分流@kiki, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Luokewangguo.list, policy=DIRECT, tag=洛克分流@kiki, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Qidian.list, policy=DIRECT, tag=起点分流@kiki, enabled=true
@@ -130,7 +130,6 @@ https://github.com/Moli-X/Tool/raw/X/Loon/Rules/ChinaASN.list, policy=DIRECT, ta
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/GitHub.list, policy=美国节点, tag=github分流, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Spotify.list, policy=日本节点, tag=Spotify, enabled=true
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/Notion.list, policy=海外服务, tag=国外笔记, enabled=true
-https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Facebook.list, policy=Instagram, tag=Facebook分流, enabled=true
 
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/HTTPDNS.Block.list, policy=REJECT, tag=阻止常见DNS, enabled=true
 https://github.com/Moli-X/Tool/raw/X/Loon/Rules/Reject.list, policy=REJECT, tag=广告列表, enabled=true

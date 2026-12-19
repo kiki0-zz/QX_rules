@@ -1,0 +1,75 @@
+# NAME: Meta 分流 · Kiki Stable
+# AUTHOR: kiki
+# UPDATED: 2026-12-19
+# TOTAL: 56
+# FORMAT: Loon remote rule list; choose the existing Instagram policy on import.
+# SCOPE: WhatsApp + Instagram + Facebook + Messenger; exact union of the three Kiki rulesets.
+# Shared media CDN, API, auth and edge hosts use the same selected route.
+# SOURCE: Existing WhatsApp.list (2026-12-10), Instagram.list (2026-12-08), Facebook.list (2026-12-02).
+# No new domains, blanket Meta ASN, fixed CDN IPs, broad keywords, MitM or ad blocking.
+# Voice/video calls may use UDP or direct IP; ensure the proxy node supports UDP relay.
+# This list does not separately add Threads, Oculus, or Muse; those services retain existing rules.
+
+# WhatsApp / WhatsApp Business
+DOMAIN-SUFFIX,whatsapp.com
+DOMAIN-SUFFIX,whatsapp.net
+DOMAIN-SUFFIX,wa.me
+DOMAIN-SUFFIX,whatsapp.biz
+DOMAIN-SUFFIX,whatsappbrand.com
+DOMAIN-SUFFIX,whatsapp.cc
+DOMAIN-SUFFIX,whatsapp.info
+DOMAIN-SUFFIX,whatsapp.org
+DOMAIN-SUFFIX,whatsapp.tv
+
+# Instagram / image, Reels, Stories and DM
+DOMAIN-SUFFIX,instagram.com
+DOMAIN-SUFFIX,cdninstagram.com
+DOMAIN-SUFFIX,igcdn.com
+DOMAIN-SUFFIX,igsonar.com
+DOMAIN-SUFFIX,igtv.com
+DOMAIN-SUFFIX,instagr.am
+DOMAIN-SUFFIX,ig.me
+DOMAIN-SUFFIX,oninstagram.com
+DOMAIN-SUFFIX,instagram-brand.com
+DOMAIN-SUFFIX,instagram-engineering.com
+DOMAIN-SUFFIX,instagrampartners.com
+
+# Facebook / Messenger / Meta account / business / media
+DOMAIN-SUFFIX,facebook.com
+DOMAIN-SUFFIX,facebook.net
+DOMAIN-SUFFIX,fb.com
+DOMAIN-SUFFIX,fb.me
+DOMAIN-SUFFIX,facebook.com.edgesuite.net
+DOMAIN-SUFFIX,facebook.com.edgekey.net
+DOMAIN-SUFFIX,fb.watch
+DOMAIN-SUFFIX,fbwat.ch
+DOMAIN-SUFFIX,fb.gg
+DOMAIN-SUFFIX,fburl.com
+DOMAIN-SUFFIX,messenger.com
+DOMAIN-SUFFIX,fbmessenger.com
+DOMAIN-SUFFIX,m.me
+DOMAIN-SUFFIX,meta.com
+DOMAIN-SUFFIX,facebookmail.com
+DOMAIN-SUFFIX,facebookbrand.com
+DOMAIN-SUFFIX,facebooklive.com
+DOMAIN-SUFFIX,aboutfacebook.com
+DOMAIN-SUFFIX,facebook.design
+DOMAIN-SUFFIX,facebookbrand.net
+DOMAIN-SUFFIX,facebookconnect.com
+DOMAIN-SUFFIX,fbrell.com
+DOMAIN-SUFFIX,fbworkmail.com
+DOMAIN-SUFFIX,messengerdevelopers.com
+DOMAIN-SUFFIX,freefacebook.com
+DOMAIN-SUFFIX,freefacebook.net
+DOMAIN-SUFFIX,fundraisingwithfacebook.com
+DOMAIN-SUFFIX,thefacebook.com
+DOMAIN-SUFFIX,thefacebook.net
+DOMAIN-SUFFIX,viewpointsfromfacebook.com
+
+# Shared Meta media CDN and delivery infrastructure
+DOMAIN-SUFFIX,fbcdn.net
+DOMAIN-SUFFIX,fbcdn.com
+DOMAIN-SUFFIX,fbsbx.com
+DOMAIN-SUFFIX,fbsbx.net
+DOMAIN,fbcdn-a.akamaihd.net
+DOMAIN-SUFFIX,tfbnw.net

@@ -50,6 +50,7 @@ https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/Qx/master/Chatgpt.list
 | [Chatgpt.list](loon/master/Chatgpt.list) | ChatGPT / OpenAI 相关域名和网段 |
 | [Claude.list](loon/master/Claude.list) | Claude、Anthropic、Claude Code 相关域名 |
 | [Google.list](loon/master/Google.list) | Google 服务和相关资源 |
+| [Meta.list](loon/master/Meta.list) | WhatsApp、Instagram、Facebook、Messenger 与共享媒体/登录域名；三个子规则合并去重，使用 Instagram 策略组 |
 | [NetCoffee.list](loon/master/NetCoffee.list) | Net.Coffee IP 检测（代替 Ping0），只匹配 `ip.net.coffee`；Loon 导入后手动选择策略 |
 | [Luokewangguo.list](loon/master/Luokewangguo.list) | 《洛克王国：世界》及腾讯服务、HTTPDNS |
 | [Pornhub.list](loon/master/Pornhub.list) | Pornhub、CDN 和页面依赖域名 |
