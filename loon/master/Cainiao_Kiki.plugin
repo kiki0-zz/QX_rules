@@ -6,9 +6,9 @@
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Cainiao.png
 #!homepage=https://github.com/kiki0-zz/QX_rules/blob/main/loon/master/Cainiao_Kiki.plugin
 #!loon_version=3.5.1(978)
-#!date=2026-11-14
+#!date=2026-12-21
 
-# v1.2 | 更新：补齐合并首页接口、旧版大横幅、快捷入口广告、更多广告素材 ID。
+# v1.3 | 更新：修复 netflow-mtop 的 ads.show 开屏广告与 ads.batch.show.v2 漏拦截。
 # 单文件、无外链 JS；不改主配置/分流/DNS。
 # 只处理已知广告字段，避免封整个菜鸟域名。
 # 某些权益/快捷入口会被隐藏；不是卸载或禁用 App 功能。
@@ -22,7 +22,7 @@
 [Rewrite]
 # 1. 已知广告专用请求，返回空 JSON 而非阻断整个服务。
 request if ${url} ~= /^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.adkeyword\.get(?:\.cn)?(?:[/?]|$)/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.(batch\.show\.v2|index)(?:\.cn)?(?:[/?]|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/(cn-acs\.m|netflow-mtop)\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.(batch\.show\.v2|index)(?:\.cn)?(?:[/?]|$)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.nbopen\.miniapp\.recommend\.cpc(?:\.cn)?(?:[/?]|$)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.nbmensa\.research\.researchservice\.(acquire|event|close)(?:\.cn)?(?:[/?]|$)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.nbpresentation\.tabbar\.marketing\.get(?:\.cn)?(?:[/?]|$)/i then reject_dict(200)
@@ -41,8 +41,8 @@ response if ${url} ~= /^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.nb
 # 5. 首页/详情广告素材位：只删已知营销 ID，保留未知字段。
 response if ${url} ~= /^https:\/\/(cn-acs\.m|netflow-mtop)\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.mshow(?:\.cn)?(?:[/?]|$)/i then response.json.jq("del(.data[\"10\"], .data[\"205\"], .data[\"328\"], .data[\"366\"], .data[\"369\"], .data[\"498\"], .data[\"615\"], .data[\"616\"], .data[\"618\"], .data[\"727\"], .data[\"793\"], .data[\"954\"], .data[\"1275\"], .data[\"1308\"], .data[\"1316\"], .data[\"1332\"], .data[\"1340\"], .data[\"1391\"], .data[\"1410\"], .data[\"1428\"], .data[\"1524\"], .data[\"1525\"], .data[\"1638\"], .data[\"1910\"])")
 
-# 6. 我的页面：仅移除明确广告标记与娱乐类推广，保留其余内容。
-response if ${url} ~= /^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.show(?:\.cn)?(?:[/?]|$)/i then response.json.jq("if (.data.result | type) == \"array\" then .data.result |= map(select((.materialContentMapper.adItemDetail? == null) and (.materialContentMapper.group_id? != \"common_header_banner\") and (.materialContentMapper.group_id? != \"entertainment\") and (.materialContentMapper.group_id? != \"kuaishou_banner\"))) else . end")
+# 6. 广告展示（含开屏）：移除开屏 pit 553、明确广告标记与娱乐类推广，保留其余内容。
+response if ${url} ~= /^https:\/\/(cn-acs\.m|netflow-mtop)\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.show(?:\.cn)?(?:[/?]|$)/i then response.json.jq("if (.data.result | type) == \"array\" then .data.result |= map(select(((.pitId // \"\") != \"553\") and (.materialContentMapper.adItemDetail? == null) and (.materialContentMapper.group_id? != \"common_header_banner\") and (.materialContentMapper.group_id? != \"entertainment\") and (.materialContentMapper.group_id? != \"kuaishou_banner\"))) else . end")
 response if ${url} ~= /^https:\/\/(cn-acs\.m|e2e-mtop)\.cainiao\.com\/gw\/mtop\.cainiao\.app\.mine\.main(?:\.cn)?(?:[/?]|$)/i then response.json.jq("del(.data.activity, .data.banner, .data.vip, .data.marketing, .data.asset)")
 
 [MitM]
