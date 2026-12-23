@@ -1,9 +1,0 @@
-# NAME: Ping0 IP 纯净度检测（Kiki版）
-# AUTHOR: kiki0-zz
-# UPDATED: 2026-11-14
-# FORMAT: Loon Remote Rule (.list)
-# 在 Loon「远程规则」中订阅本文件，并将策略选为现有 ping0 策略组。
-# 不需要更换主配置，也不需要添加 Cloudflare 全局验证域名。
-# 若访问失败，先换同策略组内的节点测试；分流正确不代表节点可访问网站。
-
-DOMAIN-SUFFIX,ping0.cc

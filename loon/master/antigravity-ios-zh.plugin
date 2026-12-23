@@ -1,9 +1,0 @@
-#!name = Antigravity iOS 局部汉化（KK版）
-#!desc = 测试版 0.1.0｜翻译部分额度标签、模型说明和升级按钮。设置菜单保持原文。需开启 HTTPS 解密。
-#!author = kiki
-
-[Script]
-http-response ^https:\/\/aicode\.googleapis\.com\/\$rpc\/google\.gca\.aicode\.v1alpha\.JetskiRemoteAgentProxyService\/(GetUserQuotaSummary|ListAvailableModels|GetUserProfile)(\?.*)?$ script-path=https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/js/antigravity-ios-zh.js, requires-body=true, binary-body-mode=true, timeout=5, tag=Antigravity iOS 局部汉化
-
-[MITM]
-hostname = aicode.googleapis.com
