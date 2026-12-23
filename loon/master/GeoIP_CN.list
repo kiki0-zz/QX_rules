@@ -1,0 +1,7 @@
+# NAME: GeoIP_CN · KK版
+# AUTHOR: kiki
+# UPDATED: 2026-12-23
+# TOTAL: 1
+# FORMAT: Loon remote rule list; place at the very bottom after ChinaASN.list and select DIRECT.
+# Fallback for China mainland IPs not covered by ChinaASN.list before hitting FINAL.
+GEOIP,CN
