@@ -189,7 +189,6 @@ dl.l.google.com = server:119.29.29.29
 # 保留空区段，方便后续扩展。
 
 [Plugin]
-https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Gemini_Desktop_Kiki.plugin, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Muse_Kiki.plugin, policy=Instagram, enabled=true
 https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Zhixing_Kiki.plugin, enabled=true
 https://kelee.one/Tool/Loon/Lpx/DingdongMaicai_remove_ads.lpx, enabled=false

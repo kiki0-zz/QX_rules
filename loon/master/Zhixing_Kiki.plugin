@@ -4,6 +4,7 @@
 #!tag=去广告
 #!homepage=https://github.com/kiki0-zz/QX_rules
 #!date=2026-11-14
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/ZhixingHC.png
 
 # 原规则来源：fmz200 / wool_scripts
 # 仅匹配 m.ctrip.com 的 tripAds 路径，不阻断整个携程域名。

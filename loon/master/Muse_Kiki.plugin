@@ -4,6 +4,7 @@
 #!homepage = https://github.com/kiki0-zz/QX_rules
 #!tag = AI,分流
 #!date = 2026-12-09
+#!icon = https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/Muse.png
 
 [Rule]
 # Muse / Meta AI core

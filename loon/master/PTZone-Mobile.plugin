@@ -5,6 +5,7 @@
 #!system_version = 15.4
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-12
+#!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Download.png
 
 [Script]
 response if ${url} ~= /^https:\/\/ptzone\.xyz\/(?:index\.php|torrents\.php|details\.php|forums\.php|usercp\.php|userdetails\.php|messages\.php|subtitles\.php|topten\.php|rules\.php|faq\.php|contactstaff\.php|task\.php|medal\.php|claim\.php|mybonus\.php|friends\.php|getrss\.php|upload\.php|invite\.php|attendance\.php|login\.php|shoutbox\.php|sendmessage\.php)?(?:\?|$)/i && ${request.method} == "GET" && ${response.status} == 200 && ${response.header['Content-Type']} ~= /^text\/html(?:\s*;|$)/i then script("https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/ptzone-mobile.js?v=0.2.6") with requires_body=true, timeout=10, tag="PTZone Mobile"

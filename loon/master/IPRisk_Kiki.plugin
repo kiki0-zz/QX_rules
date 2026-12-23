@@ -6,6 +6,7 @@
 #!loon_version=3.5.1(983)
 #!date=2026-11-14
 #!homepage=https://github.com/kiki0-zz/QX_rules
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/120px/Prevent_DNS_Leaks.png
 
 # Kiki 的节点风险检测工具 v0.7。安装后在 Loon「节点」页面长按某个节点使用。
 # 只在用户手动触发时请求，不后台检测、不修改分流、不启用 MITM。

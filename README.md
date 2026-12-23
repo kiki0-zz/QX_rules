@@ -53,7 +53,6 @@ QX_rules/
 | [AD_umetrip.plugin](loon/master/AD_umetrip.plugin) | 航旅纵横 Pro 安全去开屏广告 | 需要 MitM |
 | [ADshayujizhang.plugin](loon/master/ADshayujizhang.plugin) | 鲨鱼记账开屏配置与广告处理 | 需要 MitM |
 | [Cainiao_Kiki.plugin](loon/master/Cainiao_Kiki.plugin) | 菜鸟极简去广告 | 需要 MitM |
-| [Gemini_Desktop_Kiki.plugin](loon/master/Gemini_Desktop_Kiki.plugin) | Gemini 桌面端适配 | 需要 MitM |
 | [IPRisk_Kiki.plugin](loon/master/IPRisk_Kiki.plugin) | 节点 IP 风险检测（Kiki版 v0.7，[JS 源码](js/ip_risk_kiki.js)） | 仅长按节点手动触发，免 MitM |
 | [Muse_Kiki.plugin](loon/master/Muse_Kiki.plugin) | Muse AI 分流 | 仅规则 |
 | [PTZone-Mobile.plugin](loon/master/PTZone-Mobile.plugin) | PTZone iPhone 移动端适配（[说明](loon/master/PTZone-Mobile.README.md)） | 需要 MitM |
