@@ -26,8 +26,8 @@ python3 scripts/loon_mcp.py status
 python3 scripts/loon_mcp.py list --filter rule
 python3 scripts/loon_mcp.py schema loon_rule_validate
 
-# 3. Call a tool with JSON arguments
-python3 scripts/loon_mcp.py call loon_rule_match '{"url":"https://example.com"}'
+# 3. Call a tool with JSON arguments (host is required; resolve=true handles needs_dns)
+python3 scripts/loon_mcp.py call loon_rule_match '{"host":"example.com","url":"https://example.com","protocol":"https","port":443,"resolve":true}'
 ```
 
 ## Tool Groups Overview
