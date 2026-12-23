@@ -1,21 +1,17 @@
 # NAME: Qidian
 # AUTHOR: kiki
-# UPDATED: 2026-12-02
-# TOTAL: 13
-# Keep existing DIRECT/REJECT intent; the subscription policy is DIRECT in the current repository config.
-# Do not reject Bugly crash reporting globally. Remaining Tencent ad hosts are shared with other apps; verify effective policy in Loon request logs.
-# No changes to ad-blocking plugins.
+# UPDATED: 2026-12-23
+# TOTAL: 8
+# FORMAT: Loon remote rule list; select Qidian (DIRECT) when subscribing.
+# Loon [Remote Rule] ignores per-line policies and applies the subscription policy uniformly.
+# Keep only Qidian/Yuewen core domains here; welfare-center ad allowlists (hm.baidu.com,
+# xs.gdt.qq.com, ii.gdt.qq.com, etc.) belong in local [Rule] so they take precedence over ad plugins.
 
-DOMAIN-SUFFIX,qidian.com,DIRECT
-DOMAIN-SUFFIX,qdmm.com,DIRECT
-DOMAIN-SUFFIX,qdstatic.com,DIRECT
-DOMAIN-SUFFIX,yuewen.com,DIRECT
-DOMAIN-SUFFIX,readnovel.com,DIRECT
-DOMAIN-SUFFIX,hongxiu.com,DIRECT
-DOMAIN-SUFFIX,xs8.cn,DIRECT
-DOMAIN-SUFFIX,webnovel.com,DIRECT
-DOMAIN,adstats.tencent.com,REJECT
-DOMAIN-SUFFIX,gdt.qq.com,REJECT
-DOMAIN,tangram.e.qq.com,DIRECT
-DOMAIN,oth.str.mdt.qq.com,DIRECT
-DOMAIN,wximg.wxs.qq.com,DIRECT
+DOMAIN-SUFFIX,qidian.com
+DOMAIN-SUFFIX,qdmm.com
+DOMAIN-SUFFIX,qdstatic.com
+DOMAIN-SUFFIX,yuewen.com
+DOMAIN-SUFFIX,readnovel.com
+DOMAIN-SUFFIX,hongxiu.com
+DOMAIN-SUFFIX,xs8.cn
+DOMAIN-SUFFIX,webnovel.com

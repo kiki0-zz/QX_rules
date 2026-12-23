@@ -275,7 +275,7 @@ https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Apple_Kiki.
 [MITM]
 # 私钥及口令已从分享版移除。需要 HTTPS Rewrite 时，在自己的 Loon 里重新生成/安装证书。
 # 证书是私密的，严禁将带 ca-p12/ca-passphrase 的完整版提交到 GitHub。
-hostname = wxavip-up.ezrpro.cn,-*snssdk.com,-*amemv.com,hweb-mbf.huazhu.com,nicegram.cloud,*.amap.com,appss.linhongshi.com,api.revenuecat.com
+hostname = wxavip-up.ezrpro.cn,-*.snssdk.com,-*amemv.com,hweb-mbf.huazhu.com,nicegram.cloud,*.amap.com,appss.linhongshi.com,api.revenuecat.com
 skip-server-cert-verify = false
 # ca-p12 = (在 Loon 本机生成；不要公开)
 # ca-passphrase = (在 Loon 本机生成；不要公开)
