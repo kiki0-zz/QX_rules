@@ -18,4 +18,4 @@
 ^https?:\/\/m\.ctrip\.com\/restapi\/soa2\/13916\/scjson\/tripAds reject-dict
 
 [MitM]
-hostname = %APPEND% m.ctrip.com
+hostname = m.ctrip.com
