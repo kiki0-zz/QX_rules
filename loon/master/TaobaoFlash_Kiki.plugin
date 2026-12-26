@@ -1,0 +1,60 @@
+#!name = TaobaoFlash_Kiki
+#!desc = 淘宝闪购去开屏广告（kiki 自维护版）：开屏/弹窗接口本地秒回空数据，拦截 QUIC 与 HTTPDNS 逼业务接口走 HTTPS，广告埋点域名拒绝，业务域名直连。首次启用请卸载重装淘宝闪购清除开屏缓存。
+#!author = kiki
+#!homepage = https://github.com/kiki0-zz/QX_rules
+#!system = iOS,iPadOS
+#!date = 2026-12-26
+#!tag = 去广告
+
+[Rule]
+# QUIC 拦截：逼核心网关走 HTTPS，脚本才能命中
+AND,((DOMAIN-SUFFIX,ele.me),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,elemecdn.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,alicdn.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,aliyuncs.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+
+# 私有协议拦截：非 HTTPS 的 443 连接拒绝，逼它回退 HTTPS
+AND,((DOMAIN,mtop.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,shopping.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,waimai-guide.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,alsc-config.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+
+# HTTPDNS 与广告埋点
+DOMAIN,amdc.m.ele.me,REJECT-NO-DROP
+DOMAIN,amdc.m.taobao.com,REJECT-NO-DROP
+DOMAIN,httpdns.alicdn.com,REJECT-NO-DROP
+URL-REGEX,^http:\/\/\d+\.\d+\.\d+\.\d+(?::\d+)?\/amdc\/mobileDispatch,REJECT-NO-DROP
+DOMAIN,adashx.m.taobao.com,REJECT-NO-DROP
+DOMAIN,h-adashx.ut.taobao.com,REJECT-NO-DROP
+DOMAIN,m-adash.m.taobao.com,REJECT-NO-DROP
+DOMAIN,tunion-api.m.taobao.com,REJECT-NO-DROP
+DOMAIN,o2oad.elemecdn.com,REJECT-NO-DROP
+DOMAIN-SUFFIX,ut.ele.me,REJECT-NO-DROP
+DOMAIN,wgo.mmstat.com,REJECT-NO-DROP
+DOMAIN,log.mmstat.com,REJECT-NO-DROP
+
+# 业务域名直连
+DOMAIN-SUFFIX,ele.me,DIRECT
+DOMAIN-SUFFIX,elemecdn.com,DIRECT
+DOMAIN-SUFFIX,taobao.com,DIRECT
+DOMAIN-SUFFIX,alicdn.com,DIRECT
+DOMAIN-SUFFIX,aliyuncs.com,DIRECT
+DOMAIN-SUFFIX,alipay.com,DIRECT
+DOMAIN-SUFFIX,alipayobjects.com,DIRECT
+
+[Rewrite]
+# 开屏图片与视频素材
+^https?:\/\/fuss10\.elemecdn\.com\/.+?\.mp4(?:\?|$) reject-img
+^https?:\/\/(?:nr-op|cube)\.elemecdn\.com\/[\w\/-]+\.(?:jpeg|jpg|png)\?x-oss-process=image\/resize,m_fill,w_(?:1\d{3}|6\d{2}|750),h_(?:1[2-9]\d{2}|2\d{3}|8\d{2})(?:\/|\/format,webp\/|$) reject
+^https?:\/\/poplayer\.template\.alibaba\.com\/.+\.json(?:\?|$) reject-dict
+
+[Script]
+# 开屏、弹窗、二楼、底栏动效：请求阶段本地秒回空数据
+http-request ^https?:\/\/(?:[\w-]+\.)?ele\.me\/gw\/mtop\.alsc\.eleme\.(?:bootup\.screen\.data\.get|trigger\.respond(?:\.v\d+)?|trigger\.opportunity\.query|secondfloor|bottomtab|miniapp\.popup)\/ script-path=https://raw.githubusercontent.com/kiki0-zz/QX_rules/master/loon/master/taobao-flash-pure.js, requires-body=false, timeout=8, tag=淘宝闪购开屏秒回
+http-request ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com\/gw\/mtop\.(?:taobao\.wireless\.home\.splash|o2o\.ad\.gateway\.get|alibaba\.advertisementservice\.getadv)\/ script-path=https://raw.githubusercontent.com/kiki0-zz/QX_rules/master/loon/master/taobao-flash-pure.js, requires-body=false, timeout=8, tag=淘宝开屏秒回
+
+[Mitm]
+hostname = mtop.ele.me, shopping.ele.me, waimai-guide.ele.me, alsc-config.ele.me, cube.elemecdn.com, fuss10.elemecdn.com, nr-op.elemecdn.com, elemecdn.com, acs.m.taobao.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com
