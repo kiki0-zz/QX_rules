@@ -1,0 +1,15 @@
+#!name = 12306去广告@kiki
+#!desc = v1.0.0 只拦截开屏广告接口 ad.12306.cn，不碰购票、订单与出行服务行程接口；极简版，按请求日志维护。
+#!author = kiki
+#!homepage = https://github.com/kiki0-zz/QX_rules
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ad/05/62/ad056221-9f87-c034-ce27-00c21a921bf3/AppIcon-0-0-1x_U007epad-0-1-0-0-85-220.png/256x256bb.jpg
+#!tag = 去广告
+
+[Rule]
+DOMAIN,ad.12306.cn,REJECT
+
+[Rewrite]
+^https?:\/\/ad\.12306\.cn\/ad\/ser\/getAdList reject-dict
+
+[MitM]
+hostname = ad.12306.cn
