@@ -1,11 +1,11 @@
 # NAME: Cloudflare
 # AUTHOR: kiki
-# UPDATED: 2026-12-02
-# TOTAL: 56
+# UPDATED: 2026-12-26
+# TOTAL: 55
 # Sources: https://developers.cloudflare.com/api/ ; https://developers.cloudflare.com/tunnel/configuration/
 # Control-plane routing only: no blanket cloudflare.com or cloudflareinsights.com, no workers.dev/pages.dev or Cloudflare IP/ASN.
 # challenges.cloudflare.com and static.cloudflareinsights.com intentionally left to app rules or fallback. Shared validation cannot be attributed to an app by hostname alone.
-# speed.cloudflare.com may be claimed here; Ookla Speedtest rules remain independent.
+# speed.cloudflare.com intentionally left to Speedtest rules.
 
 DOMAIN-SUFFIX,cloudflare.net
 DOMAIN-SUFFIX,cloudflare.tv
@@ -59,7 +59,6 @@ DOMAIN,support.cloudflare.com
 DOMAIN,blog.cloudflare.com
 DOMAIN,community.cloudflare.com
 DOMAIN,one.cloudflare.com
-DOMAIN,speed.cloudflare.com
 DOMAIN,cp.cloudflare.com
 DOMAIN,update.cloudflare.com
 DOMAIN-SUFFIX,r2.cloudflarestorage.com

@@ -1,14 +1,14 @@
 # NAME: Meta 分流 · Kiki Stable
 # AUTHOR: kiki
-# UPDATED: 2026-12-19
-# TOTAL: 56
+# UPDATED: 2026-12-26
+# TOTAL: 58
 # FORMAT: Loon remote rule list; choose the existing Instagram policy on import.
 # SCOPE: WhatsApp + Instagram + Facebook + Messenger; exact union of the three Kiki rulesets.
 # Shared media CDN, API, auth and edge hosts use the same selected route.
 # SOURCE: Existing WhatsApp.list (2026-12-10), Instagram.list (2026-12-08), Facebook.list (2026-12-02).
 # No new domains, blanket Meta ASN, fixed CDN IPs, broad keywords, MitM or ad blocking.
 # Voice/video calls may use UDP or direct IP; ensure the proxy node supports UDP relay.
-# This list does not separately add Threads, Oculus, or Muse; those services retain existing rules.
+# Threads added 2026-12-26 to keep Meta exit consistent with Instagram. Oculus/Muse retain existing rules.
 
 # WhatsApp / WhatsApp Business
 DOMAIN-SUFFIX,whatsapp.com
@@ -73,3 +73,7 @@ DOMAIN-SUFFIX,fbsbx.com
 DOMAIN-SUFFIX,fbsbx.net
 DOMAIN,fbcdn-a.akamaihd.net
 DOMAIN-SUFFIX,tfbnw.net
+
+# Threads
+DOMAIN-SUFFIX,threads.net
+DOMAIN-SUFFIX,threads.com
