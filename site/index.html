@@ -2,13 +2,13 @@
 <script>try{var t=localStorage.getItem('kiki_hub_theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-:root{--bg:#f7f7f8;--card:#fff;--text:#18181b;--sub:#71717a;--faint:#a1a1aa;--line:#e9e9ec;--accent:#2563eb;--accent-soft:#eff4ff;--amber:#b45309;--amber-soft:#fdf6e9;--radius:14px;--glass:rgba(255,255,255,.74);--shadow:0 8px 32px rgba(24,24,27,.10),0 1px 4px rgba(24,24,27,.06)}
-[data-theme=dark]{--bg:#101012;--card:#1a1a1d;--text:#f4f4f5;--sub:#a1a1aa;--faint:#63636b;--line:#26262a;--accent:#5b93ff;--accent-soft:#1c2740;--amber:#e0a458;--amber-soft:#2b2113;--glass:rgba(28,28,31,.74);--shadow:0 8px 32px rgba(0,0,0,.45)}
+:root{--bg:#f7f7f8;--card:#fff;--text:#18181b;--sub:#71717a;--faint:#52525b;--line:#e9e9ec;--accent:#2563eb;--accent-soft:#eff4ff;--amber:#b45309;--amber-soft:#fdf6e9;--radius:14px;--glass:rgba(255,255,255,.74);--shadow:0 8px 32px rgba(24,24,27,.10),0 1px 4px rgba(24,24,27,.06)}
+[data-theme=dark]{--bg:#101012;--card:#1a1a1d;--text:#f4f4f5;--sub:#c4c4cc;--faint:#a1a1aa;--line:#26262a;--accent:#5b93ff;--accent-soft:#1c2740;--amber:#e0a458;--amber-soft:#2b2113;--glass:rgba(28,28,31,.74);--shadow:0 8px 32px rgba(0,0,0,.45)}
 html,body{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{position:relative;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
 a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
-.wrap{width:100%;max-width:1080px;margin:0 auto;padding:84px 16px 64px}
-header{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(1080px,calc(100% - 24px));z-index:40;display:flex;align-items:center;gap:10px;padding:7px 8px 7px 10px;background:var(--glass);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:18px;box-shadow:var(--shadow)}
-.menubtn{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;color:var(--text)}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:92px 16px 0}
+header{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(1048px,calc(100% - 32px));z-index:40;display:flex;align-items:center;gap:10px;padding:5px 6px 5px 6px;background:var(--glass);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:18px;box-shadow:var(--shadow)}
+.menubtn{width:44px;height:44px;flex:none;border-radius:11px;display:grid;place-items:center;color:var(--text)}
 .menubtn:hover{background:var(--accent-soft)}
 .scrim{position:fixed;inset:0;z-index:55;background:rgba(15,15,18,.32);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .3s}
 .scrim.open{opacity:1;pointer-events:auto}
@@ -23,22 +23,22 @@ header{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:
 .logo{font-size:17px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}.logo span{color:var(--accent)}
 .hsub{font-size:12px;color:var(--faint);white-space:nowrap}
 .spacer{flex:1}
-.iconbtn{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--sub);font-size:15px}
+.iconbtn{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--sub);font-size:15px}
 .iconbtn:hover{background:var(--line)}
 .search{flex:1;min-width:0;max-width:340px;margin-left:auto;display:flex;align-items:center;gap:7px;background:color-mix(in srgb,var(--bg) 65%,transparent);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:12px;padding:0 11px;height:34px}
 .search svg{flex:none;color:var(--faint)}
 .search input{border:0;outline:0;background:none;color:var(--text);font-size:16px;width:100%}
-.search input::placeholder{color:var(--faint);font-size:13px}.fb-search input::placeholder,.frow input::placeholder{font-size:13.5px}
+.search input::placeholder{color:var(--faint);font-size:13px}.fb-search input::placeholder{font-size:13.5px}
 nav.cats{display:flex;flex-direction:column;gap:2px}
 .cat{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;font-size:14.5px;color:var(--sub);padding:10px;border-radius:12px;transition:background .15s,color .15s}
 .cat b{font-weight:500;color:var(--faint);font-size:11.5px;background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);padding:1px 8px;border-radius:999px;font-variant-numeric:tabular-nums}
 .cat.on{background:var(--accent-soft);color:var(--accent);font-weight:600}.cat.on b{color:var(--accent);border-color:transparent}
 .cat:not(.on):hover{background:color-mix(in srgb,var(--bg) 60%,transparent);color:var(--text)}
-.ftip{font-size:11px;color:var(--faint);margin-bottom:8px;line-height:1.7}
+.ftip{font-size:11.5px;color:var(--faint);margin-bottom:8px;line-height:1.7}
 .sec{margin-top:26px}.sec:first-of-type{margin-top:2px}
-.sec h2{display:flex;align-items:center;font-size:13px;font-weight:600;color:var(--sub);letter-spacing:.04em;margin:0 2px 10px}
-.req-link{margin-left:auto;font-size:12px;font-weight:500;color:var(--accent);letter-spacing:0;padding:2px 0}
-.req-link:hover{text-decoration:underline}
+.sec h2{display:flex;align-items:center;font-size:16px;font-weight:700;color:var(--text);letter-spacing:-.01em;margin:0 2px 10px}
+.wish-entry{display:block;margin:34px auto 0;font-size:14px;font-weight:600;color:var(--accent);padding:10px 18px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.wish-entry:hover{border-color:var(--accent)}
 .sec h2 i{font-style:normal;color:var(--faint);font-weight:400;margin-left:5px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:720px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
@@ -48,18 +48,19 @@ nav.cats{display:flex;flex-direction:column;gap:2px}
 .crow{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cside{display:flex;align-items:center;gap:6px;flex:none}
 .cicon{width:38px;height:38px;border-radius:10px;object-fit:cover;flex:none;background:var(--bg)}
+.cicon.contain{object-fit:contain;padding:6px;background:#fff;border:1px solid var(--line)}
 .cicon-fb{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:16px;font-weight:700;flex:none}
-.ver{font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ver{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ctitle{font-size:14px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ctitle span{color:var(--faint);font-weight:400;font-size:12px}
-.tag{font-size:10.5px;line-height:1;padding:3.5px 7px;border-radius:6px;background:var(--bg);color:var(--sub)}
+.tag{font-size:11.5px;line-height:1;padding:3.5px 7px;border-radius:6px;background:var(--bg);color:var(--sub)}
 .tag.mitm{background:var(--amber-soft);color:var(--amber)}
 .cact{display:flex;gap:14px;margin-top:auto}
 .act{font-size:12.5px;white-space:nowrap;color:var(--sub);padding:2px 0}
 .act:hover{color:var(--text)}
 .act.primary{color:var(--accent);font-weight:600}
 .empty{grid-column:1/-1;text-align:center;color:var(--faint);font-size:13px;padding:36px 0}
-.feedback{display:none;margin-top:2px;padding-bottom:96px}
+.feedback{display:none;margin-top:2px;padding-bottom:24px}
 .feedback.open{display:block}
 .fb-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .backbtn{font-size:14px;color:var(--accent);font-weight:500;padding:4px 0}
@@ -77,13 +78,6 @@ nav.cats{display:flex;flex-direction:column;gap:2px}
 .fb-search input::placeholder{color:var(--faint)}
 .wishbtn{flex:0 0 auto;width:112px;white-space:nowrap;background:#2b73ff;color:#fff;font-size:14px;font-weight:700;border-radius:13px;padding:0 18px;height:44px;box-shadow:0 6px 18px rgba(43,115,255,.35)}
 .wishbtn:active{transform:scale(.97)}
-.fb-form{display:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0 4px}
-.fb-form.open{display:block}
-.fb-form h3{font-size:15px;font-weight:700;margin-bottom:12px}
-.frow{display:flex;flex-direction:column;gap:10px}
-.frow input{width:100%;min-width:0;text-align:left;-webkit-appearance:none;appearance:none;box-sizing:border-box;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--text);padding:11px 13px;font-size:16px;outline:0}
-.frow input:focus{border-color:#2b73ff}
-.fbtn{background:#2b73ff;color:#fff;border-radius:11px;padding:12px 20px;font-size:14px;font-weight:700;width:100%}
 .fb-tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin:14px 0 14px}
 .fb-tab{font-size:14px;color:var(--sub);padding:8px 2px;position:relative}
 .fb-tab.on{color:#2b73ff;font-weight:700}
@@ -102,15 +96,49 @@ nav.cats{display:flex;flex-direction:column;gap:2px}
 .wvote.done{opacity:.55}
 .wvote:not(.done):active{transform:scale(.96)}
 .fb-empty{text-align:center;color:var(--faint);font-size:13px;padding:44px 0;background:var(--card);border:1px dashed var(--line);border-radius:16px}
-.wishfab{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:max(22px,env(safe-area-inset-bottom));z-index:46;background:linear-gradient(135deg,#3b82f6,#2b73ff);color:#fff;font-size:14.5px;font-weight:700;border-radius:999px;padding:14px 26px;box-shadow:0 10px 28px rgba(43,115,255,.45);white-space:nowrap}
-.wishfab.show{display:block}
-.wishfab:active{transform:translateX(-50%) scale(.97)}
-footer{margin-top:36px;text-align:center;font-size:12px;color:var(--faint)}
+
+.sheet-scrim{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s}
+.sheet-scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:81;margin:0 auto;width:min(560px,100%);max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--card);border-radius:24px 24px 0 0;padding:10px 20px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.18);transform:translateY(105%);transition:transform .36s cubic-bezier(.32,.72,0,1);visibility:hidden}
+.sheet.open{transform:none;visibility:visible}
+.sheet-grab{width:36px;height:4px;border-radius:999px;background:var(--line);margin:2px auto 14px}
+.sheet-head{display:flex;align-items:flex-start;gap:12px}
+.sheet-head h3{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.sheet-sub{font-size:13px;color:var(--sub);margin-top:3px}
+.sheet-close{margin-left:auto;flex:none;width:32px;height:32px;border-radius:50%;background:var(--bg);color:var(--sub);font-size:17px;line-height:1;display:grid;place-items:center}
+.field{margin-top:18px}
+.field>label{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
+.field>label i{font-style:normal;color:#e03131}
+.field>label span{font-weight:400;color:var(--faint);font-size:12.5px}
+.field input,.field textarea{width:100%;box-sizing:border-box;border:1.5px solid transparent;border-radius:12px;background:var(--bg);color:var(--text);padding:12px 14px;font-size:16px;outline:0;-webkit-appearance:none;appearance:none;font-family:inherit}
+.field textarea{resize:none;line-height:1.5}
+.field input::placeholder,.field textarea::placeholder{color:var(--faint);font-size:14px}
+.field input:focus,.field textarea:focus{border-color:#2b73ff;box-shadow:0 0 0 4px rgba(43,115,255,.14);background:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13.5px;padding:8px 14px;border-radius:999px;background:#f3f4f6;color:#3f3f46;border:1.5px solid var(--line);transition:all .15s}
+[data-theme=dark] .chip{background:#232327;color:#d4d4d8}
+.chip.on{background:#ebf3ff;color:#2b73ff;border-color:#2b73ff;font-weight:600}
+[data-theme=dark] .chip.on{background:#1c2740;color:#7aa8ff;border-color:#2b73ff}
+.sheet-send{width:100%;margin-top:22px;background:linear-gradient(135deg,#3b82f6,#2b73ff);color:#fff;font-size:15.5px;font-weight:700;border-radius:14px;padding:14px;box-shadow:0 8px 22px rgba(43,115,255,.35);transition:opacity .15s,transform .15s}
+.sheet-send:active{transform:scale(.985)}
+.sheet-send:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
+.sheet-note{text-align:center;font-size:12px;color:var(--faint);margin-top:10px}
+body.lock{overflow:hidden}
+footer{margin-top:22px;text-align:center;font-size:12px;color:var(--faint);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 footer a{color:var(--sub)}
 .toast{z-index:70;position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:var(--text);color:var(--bg);font-size:13px;padding:9px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.totop{position:fixed;right:16px;bottom:max(20px,env(safe-area-inset-bottom));z-index:45;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--glass);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:var(--shadow);color:var(--text);opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .25s,transform .25s}
-.totop.show{opacity:1;transform:none;pointer-events:auto}
+.totop{position:fixed;right:16px;bottom:max(20px,env(safe-area-inset-bottom));z-index:50;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--glass);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:var(--shadow);color:var(--text);opacity:.55;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:opacity .2s,transform .15s}
+.totop:hover,.totop:active{opacity:1}
+.totop:focus{outline:none}
+.totop:focus-visible{outline:2px solid #2b73ff;outline-offset:3px;opacity:1}
+.totop:active{transform:scale(.94)}
+.totop .ring{position:absolute;inset:0;width:48px;height:48px;transform:rotate(-90deg);pointer-events:none}
+.totop .ring circle{fill:none;stroke-width:2.5}
+.totop .ring .track{stroke:color-mix(in srgb,var(--line) 65%,transparent)}
+.totop .ring .prog{stroke:#2b73ff;stroke-linecap:round;stroke-dasharray:131.95;stroke-dashoffset:131.95}
+[data-theme=dark] .totop .ring .prog{stroke:#5b93ff}
+.totop>svg.arrow{position:relative}
 @media(max-width:560px){.hsub{display:none}.search{max-width:none}.logo{font-size:16px}}
 </style></head><body>
 <header>
@@ -136,13 +164,24 @@ footer a{color:var(--sub)}
 <div class="fb-stats" id="fb-stats"></div>
 <div class="fb-tools"><label class="fb-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="fb-q" type="search" placeholder="搜索已有需求，避免重复"></label>
 <button class="wishbtn" data-wish>+ 我要许愿</button></div>
-<div class="fb-form" id="fb-form"><h3>提交新需求</h3>
-<div class="frow"><input id="fb-app" maxlength="40" placeholder="App 名称（必填），如：小红书"><input id="fb-note" maxlength="200" placeholder="补充说明（可选），如：去开屏广告"><button class="fbtn" id="fb-send">提交许愿</button></div></div>
 <div class="fb-tabs"><button class="fb-tab on" data-tab="hot">🔥 热门榜</button><button class="fb-tab" data-tab="new">🕒 最新提交</button></div>
 <div class="flist" id="fb-list"></div></section>
-<button class="wishfab" id="wishfab" data-wish>+ 我要许愿（提交新 App 需求）</button>
+<div class="sheet-scrim" id="sheet-scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-label="许个新愿">
+<div class="sheet-grab"></div>
+<div class="sheet-head"><div><h3>🪄 许个新愿</h3><p class="sheet-sub">提交想去除广告的 App，高票优先适配</p></div>
+<button class="sheet-close" id="sheet-close" aria-label="关闭">×</button></div>
+<div class="field"><label for="fb-app">App 名称 <i>*</i></label>
+<input id="fb-app" maxlength="40" placeholder="输入 App 名称，如：小红书、高德地图"></div>
+<div class="field"><label>想去除哪些广告？<span>（可多选）</span></label>
+<div class="chips" id="fb-chips"></div></div>
+<div class="field"><label for="fb-note">补充说明<span>（可选）</span></label>
+<textarea id="fb-note" rows="3" maxlength="200" placeholder="描述广告出现位置，或粘贴 App Store 链接方便精准适配..."></textarea></div>
+<button class="sheet-send" id="fb-send" disabled>✨ 提交许愿</button>
+<p class="sheet-note">提交后自动展示在许愿池，支持同求投票</p></div>
+<button class="wish-entry" id="wish-entry" data-req>🪄 插件许愿池 →</button>
 <footer id="foot"><div class="ftip">需 MITM 请开启 HTTPS 解密并信任证书 · 去开屏首次启用建议重装 App 清缓存 · 规则复制后在 Loon 添加远程规则</div>由 <a href="https://github.com/kiki0-zz/QX_rules" target="_blank" rel="noopener">kiki</a> 日常使用并维护 · <a href="https://github.com/kiki0-zz/QX_rules" target="_blank" rel="noopener">GitHub 仓库</a></footer>
-</main><button class="totop" id="totop" aria-label="回到顶部"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button><div class="toast" id="toast"></div>
+</main><button class="totop" id="totop" aria-label="回到顶部"><svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="track" cx="24" cy="24" r="21"/><circle class="prog" id="toprog" cx="24" cy="24" r="21"/></svg><svg class="arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button><div class="toast" id="toast"></div>
 <script>
 const CDN_BASE='https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/';
 const PLUGINS=[
@@ -162,25 +201,25 @@ const PLUGINS=[
       { name: 'PTZone移动版@kiki', version: 'v0.2.6', category: '工具', mitm: true, desc: 'PTZone iPhone 移动端界面适配，种子页紧凑搜索，筛选与热门默认折叠', icon: 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Download.png', fb: ['PT', '#E7F5FF', '#1971C2'], url: CDN_BASE + 'PTZone-Mobile.plugin' }
     ];
 const RULES=[
-      ['Chatgpt', 'ChatGPT / OpenAI 服务分流', 'AI', 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/ChatGPT.png'],
-      ['Claude', 'Claude / Anthropic / Claude Code 分流', 'Cl', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Claude.png'],
-      ['Google', 'Google 全家桶服务分流', 'G', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Google.png'],
-      ['Meta', 'WhatsApp / Instagram / Facebook / Messenger 分流', 'M', 'https://www.google.com/s2/favicons?domain=meta.com&sz=128'],
-      ['Twitter', 'X / Twitter 分流', 'X', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/X.png'],
-      ['Telegram', 'Telegram 域名与 IP 网段分流', 'Tg', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Telegram.png'],
-      ['YouTube', 'YouTube 及视频 CDN 分流', 'YT', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/YouTube.png'],
-      ['Tiktok', 'TikTok / ByteDance 海外分流', 'Tk', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/TikTok.png'],
-      ['Spotify', 'Spotify 分流（配合去广告插件使用）', 'Sp', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Spotify.png'],
-      ['Tailscale', 'Tailscale 控制面与 DERP 中继分流', 'Ts', 'https://www.google.com/s2/favicons?domain=tailscale.com&sz=128'],
-      ['Speedtest', 'Ookla Speedtest 测速分流', 'St', 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Speedtest.png'],
-      ['Qidian', '起点读书分流', '起', 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7d/6f/60/7d6f60c8-1aa8-416b-660a-d87aa6ba0deb/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-GLES2_U002c0-85-220.png/256x256bb.jpg'],
-      ['MahjongSoul', '雀魂麻将分流', '雀', 'https://www.google.com/s2/favicons?domain=mahjongsoul.com&sz=128'],
-      ['Luokewangguo', '洛克王国：世界分流', '洛', 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/66/54/32/66543228-03f5-e17c-20f7-1978c30c5b63/AppIcon-1x_U007emarketing-0-8-0-85-220-0.png/256x256bb.jpg'],
-      ['Pornhub', 'Pornhub 及 CDN 分流', 'Ph', 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Pornhub.png'],
-      ['GeoIP_CN', '国内 IP 兜底，GEOIP,CN 选 DIRECT 直连', 'CN', '']
-    ].map(([file, desc, fbText, icon]) => ({
-      name: file + ' 分流规则', version: '.list', category: '分流规则', mitm: false, isRule: true,
-      desc, icon: icon||'', fb: [fbText, '#FFF1E6', '#D9480F'], url: CDN_BASE + file + '.list'
+      ['Chatgpt','ChatGPT', 'ChatGPT / OpenAI 服务分流', 'AI', 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/ChatGPT.png'],
+      ['Claude','', 'Claude / Anthropic / Claude Code 分流', 'Cl', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Claude.png'],
+      ['Google','', 'Google 全家桶服务分流', 'G', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Google.png'],
+      ['Meta','', 'WhatsApp / Instagram / Facebook / Messenger 分流', 'M', 'https://www.google.com/s2/favicons?domain=meta.com&sz=128'],
+      ['Twitter','', 'X / Twitter 分流', 'X', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/X.png'],
+      ['Telegram','', 'Telegram 域名与 IP 网段分流', 'Tg', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Telegram.png'],
+      ['YouTube','', 'YouTube 及视频 CDN 分流', 'YT', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/YouTube.png'],
+      ['Tiktok','TikTok', 'TikTok / ByteDance 海外分流', 'Tk', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/TikTok.png'],
+      ['Spotify','', 'Spotify 分流（配合去广告插件使用）', 'Sp', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Spotify.png'],
+      ['Tailscale','', 'Tailscale 控制面与 DERP 中继分流', 'Ts', 'https://www.google.com/s2/favicons?domain=tailscale.com&sz=128'],
+      ['Speedtest','', 'Ookla Speedtest 测速分流', 'St', 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Speedtest.png'],
+      ['Qidian','起点读书', '起点读书分流', '起', 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7d/6f/60/7d6f60c8-1aa8-416b-660a-d87aa6ba0deb/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-GLES2_U002c0-85-220.png/256x256bb.jpg'],
+      ['MahjongSoul','雀魂', '雀魂麻将分流', '雀', 'https://www.google.com/s2/favicons?domain=mahjongsoul.com&sz=128'],
+      ['Luokewangguo','洛克王国', '洛克王国：世界分流', '洛', 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/66/54/32/66543228-03f5-e17c-20f7-1978c30c5b63/AppIcon-1x_U007emarketing-0-8-0-85-220-0.png/256x256bb.jpg'],
+      ['Pornhub','', 'Pornhub 及 CDN 分流', 'Ph', 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Pornhub.png'],
+      ['GeoIP_CN','中国IP段', '国内 IP 兜底，GEOIP,CN 选 DIRECT 直连', 'CN', 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/China.png']
+    ].map(([file, display, desc, fbText, icon]) => ({
+      name: (display||file) + ' 分流规则', version: '.list', category: '分流规则', mitm: false, isRule: true,
+      desc, kw: file, icon: icon||'', fb: [fbText, '#FFF1E6', '#D9480F'], url: CDN_BASE + file + '.list'
     }));
     RULES.push({
       name: 'Cloudflare 分流规则', version: '.list', category: '分流规则', mitm: false, isRule: true,
@@ -197,7 +236,7 @@ const CATS = [
 ];
 const items=[
  ...PLUGINS.map(p=>({kind:'plugin',name:p.name.replace('@kiki',''),author:'@kiki',version:p.version,cat:p.category,mitm:p.mitm,desc:p.desc,icon:p.icon,fb:p.fb,url:p.url})),
- ...RULES.map(r=>({kind:'rule',name:r.name.replace(' 分流规则',''),author:'',version:r.version,cat:r.category,mitm:false,desc:r.desc,icon:r.icon,fb:r.fb,url:r.url}))
+ ...RULES.map(r=>({kind:'rule',name:r.name.replace(' 分流规则',''),author:'',version:r.version,cat:r.category,mitm:false,desc:r.desc,kw:r.kw||'',icon:r.icon,fb:r.fb,url:r.url}))
 ];
 let cur='all',query='';
 const $=s=>document.querySelector(s);
@@ -205,7 +244,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');cl
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('订阅链接已复制')}catch(e){prompt('复制订阅链接',t)}}
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function card(it){
- const icon=it.icon?`<img class="cicon" src="${it.icon}" alt="" loading="lazy" onerror="this.outerHTML='<div class=cicon-fb style=background:${it.fb[1]};color:${it.fb[2]}>${it.fb[0]}</div>'">`:`<div class="cicon-fb" style="background:${it.fb[1]};color:${it.fb[2]}">${it.fb[0]}</div>`;
+ const icon=it.icon?`<img class="cicon${it.icon.includes('favicons')?' contain':''}" src="${it.icon}" alt="" loading="lazy" onerror="this.outerHTML='<div class=cicon-fb style=background:${it.fb[1]};color:${it.fb[2]}>${it.fb[0]}</div>'">`:`<div class="cicon-fb" style="background:${it.fb[1]};color:${it.fb[2]}">${it.fb[0]}</div>`;
  const tags=[it.cat==='分流规则'?'<span class="tag">远程规则</span>':'',it.mitm?'<span class="tag mitm">需 MITM</span>':''].join('');
  const acts=it.kind==='plugin'
   ?`<button class="act" data-copy="${it.url}">复制</button><a class="act primary" href="loon://import?plugin=${encodeURIComponent(it.url)}">导入 →</a>`
@@ -217,12 +256,12 @@ function card(it){
  <div class="cact">${acts}</div></article>`;
 }
 function render(){
- const list=items.filter(it=>(cur==='all'||it.cat===cur)&&(!query||(it.name+it.desc+it.cat+(it.mitm?' MITM':'')).toLowerCase().includes(query)));
+ const list=items.filter(it=>(cur==='all'||it.cat===cur)&&(!query||(it.name+it.desc+it.cat+(it.kw||'')+(it.mitm?' MITM':'')).toLowerCase().includes(query)));
  const groups=cur==='all'?CATS.slice(1):CATS.filter(c=>c.key===cur);
  $('#sections').innerHTML=groups.map(g=>{
    const gitems=list.filter(it=>it.cat===g.key);
    if(!gitems.length)return'';
-   return `<section class="sec"><h2>${g.label}<i>${gitems.length}</i><button class="req-link" data-req>🪄 许愿池 →</button></h2><div class="grid">${gitems.map(card).join('')}</div></section>`;
+   return `<section class="sec"><h2>${g.label}<i>${gitems.length}</i></h2><div class="grid">${gitems.map(card).join('')}</div></section>`;
  }).join('')||'<div class="empty">没有找到，换个关键词试试</div>';
  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(b.dataset.copy));
  document.querySelectorAll('[data-req]').forEach(b=>b.onclick=()=>showFeedback(true));
@@ -238,11 +277,17 @@ document.querySelectorAll('[data-close]').forEach(a=>a.onclick=()=>setDrawer(fal
 document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{cur=b.dataset.k;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('on',x===b));showFeedback(false);render();window.scrollTo({top:0,behavior:'smooth'})});
 $('#q').oninput=e=>{query=e.target.value.trim().toLowerCase();if($('#feedback').classList.contains('open'))showFeedback(false);render()};
 $('#theme').onclick=()=>{const d=document.documentElement,t=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=t;try{localStorage.setItem('kiki_hub_theme',t)}catch(e){}};
-function showFeedback(open){$('#feedback').classList.toggle('open',open);$('#wishfab').classList.toggle('show',open);$('#sections').style.display=open?'none':'';$('#foot').style.display=open?'none':'';setDrawer(false);window.scrollTo({top:0,behavior:'smooth'});if(open)loadFb()}
+function showFeedback(open){$('#feedback').classList.toggle('open',open);$('#sections').style.display=open?'none':'';$('#foot').style.display=open?'none':'';$('#wish-entry').style.display=open?'none':'';setDrawer(false);window.scrollTo({top:0,behavior:'smooth'});if(open)loadFb()}
 $('#fb-back').onclick=()=>showFeedback(false);
-const totop=$('#totop');
-addEventListener('scroll',()=>totop.classList.toggle('show',scrollY>400),{passive:true});
-totop.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+const totop=$('#totop');let totopBusy=false;
+function goTop(e){if(e){e.preventDefault();e.stopPropagation()}if(totopBusy)return;totopBusy=true;window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{if(scrollY>4)window.scrollTo(0,0);totopBusy=false},650)}
+totop.addEventListener('touchend',goTop,{passive:false});
+totop.addEventListener('click',goTop);
+const toprog=$('#toprog'),CIRC=131.95;let ringTick=false;
+function updRing(){ringTick=false;const max=document.documentElement.scrollHeight-innerHeight;const pr=max>0?Math.min(1,Math.max(0,scrollY/max)):0;toprog.style.strokeDashoffset=(CIRC*(1-pr)).toFixed(2)}
+addEventListener('scroll',()=>{if(!ringTick){ringTick=true;requestAnimationFrame(updRing)}},{passive:true});
+addEventListener('resize',()=>{if(!ringTick){ringTick=true;requestAnimationFrame(updRing)}},{passive:true});
+updRing();
 render();
 /* feedback / wishlist */
 const voted=()=>{try{return JSON.parse(localStorage.getItem('kiki_hub_voted')||'[]')}catch(e){return[]}};
@@ -272,10 +317,20 @@ async function loadFb(){
 }
 document.querySelectorAll('.fb-tab').forEach(b=>b.onclick=()=>{fbTab=b.dataset.tab;document.querySelectorAll('.fb-tab').forEach(x=>x.classList.toggle('on',x===b));renderFb()});
 $('#fb-q').oninput=e=>{fbQuery=e.target.value.trim().toLowerCase();renderFb()};
-function openWish(){$('#fb-form').classList.add('open');$('#fb-form').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('#fb-app').focus(),350)}
+const AD_TYPES=['开屏广告','信息流广告','弹窗/浮窗','视频贴片','底部推广','其他'];const picked=new Set();
+$('#fb-chips').innerHTML=AD_TYPES.map(t=>`<button type="button" class="chip" data-chip="${t}">${t}</button>`).join('');
+document.querySelectorAll('[data-chip]').forEach(c=>c.onclick=()=>{const t=c.dataset.chip;picked.has(t)?picked.delete(t):picked.add(t);c.classList.toggle('on',picked.has(t));c.textContent=(picked.has(t)?'✓ ':'')+t});
+function setSheet(open){$('#sheet').classList.toggle('open',open);$('#sheet-scrim').classList.toggle('open',open);$('#sheet').setAttribute('aria-hidden',!open);document.body.classList.toggle('lock',open)}
+function openWish(){setSheet(true);setTimeout(()=>$('#fb-app').focus(),380)}
 document.querySelectorAll('[data-wish]').forEach(b=>b.onclick=openWish);
-$('#fb-send').onclick=async()=>{const app=$('#fb-app').value.trim();if(!app){toast('请填写 App 名称');return}
- const r=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({app,note:$('#fb-note').value.trim()})});
- if(r.ok){$('#fb-app').value='';$('#fb-note').value='';$('#fb-form').classList.remove('open');toast('许愿成功');loadFb()}else toast('提交失败，请稍后重试')};
+$('#sheet-close').onclick=()=>setSheet(false);
+$('#sheet-scrim').onclick=()=>setSheet(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setSheet(false)});
+$('#fb-app').oninput=e=>{$('#fb-send').disabled=!e.target.value.trim()};
+$('#fb-send').onclick=async()=>{const app=$('#fb-app').value.trim();if(!app)return;
+ const tags=AD_TYPES.filter(t=>picked.has(t));const note=((tags.length?`【${tags.join('、')}】`:'')+$('#fb-note').value.trim()).slice(0,200);
+ $('#fb-send').disabled=true;
+ const r=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({app,note})}).catch(()=>null);
+ if(r&&r.ok){$('#fb-app').value='';$('#fb-note').value='';picked.clear();document.querySelectorAll('[data-chip]').forEach(c=>{c.classList.remove('on');c.textContent=c.dataset.chip});setSheet(false);toast('许愿成功');loadFb()}else{$('#fb-send').disabled=false;toast('提交失败，请稍后重试')}};
 loadFb();
 </script></body></html>
