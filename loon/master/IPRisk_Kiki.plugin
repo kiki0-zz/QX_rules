@@ -1,4 +1,4 @@
-#!name=节点 IP 风险检测（Kiki版）
+#!name = 节点IP风险检测@kiki
 #!desc=v0.7 恢复经典节点 IP 风险报告：出口 IP、英文城市、ASN、运营商、proxycheck 风险分、设备估算、IPPure 与三行参考星级；移除 Net.Coffee 评分及所有网页跳转/切换策略入口。
 #!author=kiki0-zz
 #!tag=工具,IP检测
