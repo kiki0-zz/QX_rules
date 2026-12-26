@@ -1,22 +1,15 @@
-#!name=智行火车票去广告 (Kiki测试版)
-#!desc=仅尝试拦截公开规则中的 tripAds 开屏接口；本插件尚未经最新版智行实机验证。
-#!author=kiki
-#!tag=去广告
-#!homepage=https://github.com/kiki0-zz/QX_rules
-#!date=2026-11-14
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/ZhixingHC.png
-
-# 原规则来源：fmz200 / wool_scripts
-# 仅匹配 m.ctrip.com 的 tripAds 路径，不阻断整个携程域名。
-# 2026-11-14 修订：去掉旧版中可能漏匹配的 URL 末尾限制。
-# HTTPS 解密需开启并信任 Loon CA 证书。
-# 警告：m.ctrip.com 为携程共用域名，启用解密可能影响携程部分功能。
-# 如果开屏仍在，请在 Loon 活动记录中核对是否出现该 URL；
-# 不要在未抓到真实广告 URL 前扩大拦截。
+#!name = 智行火车票去广告@kiki
+#!desc = v1.0.0 智行火车票去开屏广告：拦截 tripAds 开屏广告接口（2026-12-26 实机抓包确认路径为 json/tripAds），不阻断携程其他业务域名。首次启用请卸载重装智行火车票清除开屏缓存。
+#!author = kiki
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b8/9f/4b/b89f4ba2-d35f-095c-45c9-c68650e5bb86/AppIcon-0-0-1x_U007epad-0-1-85-220.png/256x256bb.jpg
+#!homepage = https://github.com/kiki0-zz/QX_rules
+#!system = iOS,iPadOS
+#!date = 2026-12-26
+#!tag = 去广告
 
 [Rewrite]
-# 智行火车票：旧版开屏广告接口（宽松前缀匹配）
-^https?:\/\/m\.ctrip\.com\/restapi\/soa2\/13916\/scjson\/tripAds reject-dict
+# 开屏广告接口（实机确认 json 路径，兼容旧 scjson 路径）
+^https?:\/\/m\.ctrip\.com\/restapi\/soa2\/13916\/(?:json|scjson)\/tripAds reject-dict
 
-[MitM]
+[Mitm]
 hostname = m.ctrip.com
