@@ -4,6 +4,12 @@ Loon 分流规则、去广告与功能插件集合，由 [@kiki](https://github.
 
 覆盖 Muse、ChatGPT、Claude、Google、Meta、Twitter/X、Telegram、YouTube、TikTok、Spotify、Apple、Cloudflare、Tailscale 等常用服务的分流规则，以及淘宝闪购、智行火车票、菜鸟、红果短剧等 App 的去广告插件。
 
+> ## 🌐 插件站（推荐）
+>
+> **https://hub.kikinode.top**
+>
+> 所有插件一键导入 Loon 或复制订阅链接，不用翻仓库找文件。想要新插件也可以在站内底部留言，人多优先做。
+
 > 规则和脚本会受目标服务、客户端版本和网络环境变化影响。使用前请阅读对应文件内容，并遵守当地法律、目标服务条款和版权要求。
 
 ## 插件订阅
@@ -17,6 +23,8 @@ Loon 分流规则、去广告与功能插件集合，由 [@kiki](https://github.
 | --- | --- | --- | --- | --- |
 | 淘宝闪购去广告@kiki | 去开屏/弹窗广告，开屏接口本地秒回，拦截 QUIC 与 HTTPDNS | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/TaobaoFlash_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/TaobaoFlash_Kiki.plugin) |
 | 智行火车票去广告@kiki | 拦截 tripAds 开屏广告接口，不影响携程其他业务 | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/Zhixing_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Zhixing_Kiki.plugin) |
+| 12306去广告@kiki | 拦截 getAdList 开屏广告，标准空响应秒回，不动购票与行程接口 | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/12306_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/12306_Kiki.plugin) |
+| 叮咚买菜去广告@kiki | 拦截开屏与预加载广告（注：活动页可能弹登录，不用活动页可开） | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/Dingdong_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Dingdong_Kiki.plugin) |
 | 菜鸟去广告@kiki | 清理首页横幅、搜索推荐、个人中心广告 | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/Cainiao_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Cainiao_Kiki.plugin) |
 | 红果短剧去广告@kiki | 开屏及插播广告拦截，纯规则无脚本 | 不需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/hongguo_ad_block.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/hongguo_ad_block.plugin) |
 | Spotify去广告@kiki | 首页视频广告与播放广告处理 | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/spotify.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/spotify.plugin) |
