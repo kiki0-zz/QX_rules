@@ -1,6 +1,7 @@
-#!name = TaobaoFlash_Kiki
+#!name = 淘宝闪购去广告 @kiki
 #!desc = 淘宝闪购去开屏广告（kiki 自维护版）：开屏/弹窗接口本地秒回空数据，拦截 QUIC 与 HTTPDNS 逼业务接口走 HTTPS，广告埋点域名拒绝，业务域名直连。首次启用请卸载重装淘宝闪购清除开屏缓存。
 #!author = kiki
+#!icon = https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/TaobaoFlash/icon.png
 #!homepage = https://github.com/kiki0-zz/QX_rules
 #!system = iOS,iPadOS
 #!date = 2026-12-26
