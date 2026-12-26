@@ -32,7 +32,7 @@ Loon 分流规则、去广告与功能插件集合，由 [@kiki](https://github.
 | 鲨鱼记账去广告@kiki | 去开屏并修复启动卡顿 | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/ADshayujizhang.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/ADshayujizhang.plugin) |
 | 苹果分流@kiki | App Store、iCloud、TestFlight 直连；News/TV+ 走海外策略 | 不需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/Apple_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Apple_Kiki.plugin) |
 | 苹果AI分流@kiki | Apple Intelligence、Siri、Private Cloud Compute | 不需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/AppleIntelligence_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/AppleIntelligence_Kiki.plugin) |
-| Muse分流@kiki | Muse App、网页、Meta 登录统一代理 | 不需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/Muse_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Muse_Kiki.plugin) |
+| Meta分流@kiki | Meta / Muse 分流：Muse App、网页、Meta 登录统一代理 | 不需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/Muse_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Muse_Kiki.plugin) |
 | 节点IP风险检测@kiki | 出口 IP、ASN、风险分报告，长按节点触发 | 不需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/IPRisk_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/IPRisk_Kiki.plugin) |
 | PTZone移动版@kiki | PTZone iPhone 移动端适配 | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/PTZone-Mobile.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/PTZone-Mobile.plugin) |
 

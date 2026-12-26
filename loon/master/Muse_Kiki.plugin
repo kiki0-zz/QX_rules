@@ -1,9 +1,9 @@
-#!name = Muse分流@kiki
-#!desc = v1.0.0 Muse App、网页、Meta 登录、Graph API、云端虚拟机及内容资源统一代理。请选择固定且可用的出口策略组；不修改主配置、不需要 MITM。
+#!name = Meta分流@kiki
+#!desc = v1.0.1 Meta / Muse 分流：Muse App、网页、Meta 登录、Graph API、云端虚拟机及内容资源统一代理。请选择固定且可用的出口策略组；不修改主配置、不需要 MITM。
 #!author = kiki
 #!homepage = https://github.com/kiki0-zz/QX_rules
 #!tag = AI,分流
-#!date = 2026-12-09
+#!date = 2026-12-26
 #!icon = https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/Muse.png
 
 [Rule]
