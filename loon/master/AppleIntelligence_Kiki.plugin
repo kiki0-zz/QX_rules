@@ -1,5 +1,5 @@
 #!name = 苹果AI分流@kiki
-#!desc=v1.0 迁移原苹果AI规则，覆盖Apple Intelligence、Siri、搜索、Private Cloud Compute及相关兼容端点；PROXY请选择原Google策略组，放在苹果分流插件上方。
+#!desc=v1.0.0 迁移原苹果AI规则，覆盖Apple Intelligence、Siri、搜索、Private Cloud Compute及相关兼容端点；PROXY请选择原Google策略组，放在苹果分流插件上方。
 #!author=kiki
 #!homepage=https://github.com/kiki0-zz/QX_rules
 #!category=Kiki 分流
