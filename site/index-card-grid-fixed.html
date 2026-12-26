@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Kiki 插件站 · Loon 插件与分流规则</title>
+<meta name="description" content="Kiki 自用维护的 Loon 去广告插件、分流插件、工具与分流规则，一键导入 Loon 或复制订阅链接。">
+<script>(function(){try{var s=localStorage.getItem('kiki_hub_theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();</script>
+<style>
+:root{--sidebar-w:240px;--primary:#3b82f6;--primary-dark:#2563eb;--bg:#f0f2f5;--card:#fff;--text:#1f2937;--sub:#6b7280;--faint:#9ca3af;--border:#e5e7eb;--hover:#f3f6fb;--chip:#eff6ff;--amber-bg:#fffbeb;--amber:#b45309;--shadow:0 1px 2px rgba(16,24,40,.05);--grid-line:rgba(15,23,42,.045)}
+[data-theme=dark]{--bg:#111827;--card:#1f2937;--text:#f3f4f6;--sub:#9ca3af;--faint:#6b7280;--border:#374151;--hover:#273549;--chip:rgba(59,130,246,.16);--amber-bg:rgba(245,158,11,.14);--amber:#fbbf24;--shadow:none;--grid-line:rgba(255,255,255,.04)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background-color:var(--bg);background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:24px 24px;color:var(--text);font-size:15px;line-height:1.5;overflow-x:hidden;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;background:none;border:none;color:inherit}
+.layout{display:flex;min-height:100vh;max-width:100%}
+/* sidebar */
+.sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:50}
+.logo{height:60px;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--border);font-size:18px;font-weight:800;letter-spacing:.2px}
+.logo .mark{width:30px;height:30px;border-radius:8px;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:16px;font-weight:800}
+.logo small{display:block;font-size:11px;font-weight:500;color:var(--faint);letter-spacing:0}
+.nav{flex:1;overflow-y:auto;padding:12px 0}
+.nav-label{padding:10px 20px 6px;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--faint)}
+.nav-item{width:100%;display:flex;align-items:center;gap:10px;padding:10px 20px;font-size:14px;color:var(--sub);border-left:3px solid transparent;text-align:left;transition:background .15s,color .15s}
+.nav-item svg{flex-shrink:0;opacity:.85}
+.nav-item:hover{background:var(--hover);color:var(--primary)}
+.nav-item.active{background:var(--hover);color:var(--primary);border-left-color:var(--primary);font-weight:600}
+.nav-item .count{margin-left:auto;font-size:11px;font-weight:600;color:var(--faint);background:var(--bg);border-radius:20px;padding:1px 8px}
+.nav-item.active .count{color:var(--primary);background:var(--chip)}
+.side-foot{border-top:1px solid var(--border);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.side-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--sub);transition:.15s}
+.side-btn:hover{border-color:var(--primary);color:var(--primary)}
+.side-note{font-size:11px;color:var(--faint);text-align:center;line-height:1.6}
+/* main */
+.main{flex:1;min-width:0;max-width:100%}
+.topbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.topbar-in{max-width:1280px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:16px}
+.topbar h1{font-size:17px;font-weight:700;white-space:nowrap}
+.topbar .sub{font-size:12px;color:var(--faint);white-space:nowrap}
+.search{margin-left:auto;position:relative;width:min(420px,100%)}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--faint)}
+.search input{width:100%;padding:10px 36px 10px 40px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--text);font-size:14px;outline:none;box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s}
+.search input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(59,130,246,.18)}
+.search .clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;color:var(--faint);display:none;place-items:center;font-size:14px}
+.search.has-val .clear{display:grid}
+.catbar{display:none}
+.content{max-width:1280px;margin:0 auto;padding:22px 28px 10px}
+.tips{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--sub);box-shadow:var(--shadow);margin-bottom:22px}
+.tips b{color:var(--text)}
+.section-head{display:flex;align-items:baseline;gap:10px;margin:26px 0 14px}
+.section-head:first-of-type{margin-top:2px}
+.section-head h2{font-size:16px;font-weight:700}
+.section-head h2::before{content:"#";color:#c3ccd9;margin-right:6px;font-weight:500}
+.section-head .n{font-size:12px;color:var(--faint)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:16px}
+.card{min-width:0;max-width:100%;overflow:hidden;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:0 8px 20px rgba(59,130,246,.14)}
+[data-theme=dark] .card:hover{box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.icon{width:42px;height:42px;border-radius:10px;flex-shrink:0;object-fit:cover;background:var(--bg)}
+.icon-fb{width:42px;height:42px;border-radius:10px;flex-shrink:0;display:grid;place-items:center;font-size:13px;font-weight:700}
+.ver-badge{font-size:10.5px;font-weight:700;line-height:1.6;padding:0 8px;border-radius:20px;background:var(--chip);color:var(--primary-dark);white-space:nowrap}
+[data-theme=dark] .ver-badge{color:#93c5fd}
+.card-name{font-size:.95rem;font-weight:700;line-height:1.35;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-tags{display:flex;gap:5px;margin-top:5px;flex-wrap:nowrap;overflow:hidden}
+.tag{font-size:10.5px;font-weight:600;line-height:1.6;padding:0 7px;border-radius:5px;background:var(--chip);color:var(--primary-dark);white-space:nowrap}
+[data-theme=dark] .tag{color:#93c5fd}
+.tag.mitm{background:var(--amber-bg);color:var(--amber)}
+.tag.rule{background:var(--bg);color:var(--sub)}
+.card-desc{font-size:.78rem;color:var(--sub);line-height:1.5;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions{display:flex;gap:7px;margin-top:12px;padding-top:11px;border-top:1px solid var(--border)}
+.actions .btn{flex:1;min-width:0;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;line-height:1.5;padding:5px 10px;border-radius:7px;border:1px solid var(--border);color:var(--sub);background:var(--card);transition:.15s}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-dark);color:#fff}
+.btn.copied{border-color:#10b981;color:#059669}
+.empty{grid-column:1/-1;text-align:center;color:var(--faint);padding:48px 0;font-size:14px}
+/* feedback */
+.feedback{background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);padding:18px;margin-bottom:10px}
+.feedback p.hint{font-size:13px;color:var(--sub);margin-bottom:12px}
+.fb-form{display:flex;gap:9px}
+.fb-form input{flex:1;min-width:0;padding:10px 14px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px;outline:none}
+.fb-form input:focus{border-color:var(--primary);background:var(--card)}
+.fb-form .btn{padding:10px 18px;font-size:13.5px}
+.fb-list{margin-top:14px;display:flex;flex-direction:column}
+.fb-item{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--border)}
+.fb-item:first-child{border-top:none}
+.fb-body{flex:1;min-width:0}
+.fb-text{font-size:14px;font-weight:550;word-break:break-word}
+.fb-sub{font-size:11.5px;color:var(--faint);margin-top:1px}
+.want{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--sub);border:1px solid var(--border);border-radius:999px;padding:6px 13px;transition:.15s;flex-shrink:0}
+.want:hover{border-color:var(--primary);color:var(--primary)}
+.want.voted{background:var(--chip);border-color:transparent;color:var(--primary-dark)}
+[data-theme=dark] .want.voted{color:#93c5fd}
+.want .c{font-weight:800}
+.fb-empty{text-align:center;color:var(--faint);font-size:13px;padding:22px 0 8px}
+footer{text-align:center;color:var(--faint);font-size:12px;line-height:1.8;padding:26px 20px 40px;border-top:1px dashed var(--border);margin:30px 28px 0}
+footer a{color:var(--sub)}
+footer a:hover{color:var(--primary)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#111827;color:#fff;font-size:13.5px;font-weight:550;padding:10px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:99;box-shadow:0 10px 28px rgba(0,0,0,.25);max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:860px){
+  .sidebar{display:none}
+  .topbar-in{padding:12px 16px;flex-wrap:wrap;gap:10px}
+  .topbar h1{font-size:16px}
+  .topbar .sub{display:none}
+  .search{order:3;width:100%;margin-left:0}
+  .theme-m{display:grid!important}
+  .catbar{display:flex;gap:8px;overflow-x:auto;max-width:100vw;padding:0 16px 12px;scrollbar-width:none}
+  .catbar::-webkit-scrollbar{display:none}
+  .catbar button{flex-shrink:0;font-size:13px;font-weight:600;color:var(--sub);background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px 15px;transition:.15s}
+  .catbar button.active{background:var(--primary);border-color:var(--primary);color:#fff}
+  .content{padding:16px 16px 6px;max-width:100%}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card{padding:12px}
+  footer{margin:24px 16px 0}
+}
+.theme-m{display:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--card);place-items:center;color:var(--sub);flex-shrink:0;margin-left:auto}
+@media(min-width:861px){.theme-m{display:none!important}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo"><span class="mark">K</span><span>Kiki 插件站<small>Loon 插件与分流规则</small></span></div>
+    <nav class="nav" id="side-nav">
+      <div class="nav-label">分类</div>
+    </nav>
+    <div class="side-foot">
+      <a class="side-btn" href="https://github.com/kiki0-zz/QX_rules" target="_blank" rel="noopener">GitHub 仓库</a>
+      <button class="side-btn" id="theme-toggle" type="button">切换深色 / 浅色</button>
+      <div class="side-note">日常自用 · 持续维护<br>hub.kikinode.top</div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-in">
+        <h1 id="page-title">全部</h1>
+        <span class="sub" id="page-sub"></span>
+        <button class="theme-m" id="theme-toggle-m" type="button" aria-label="切换主题">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <div class="search" id="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search-input" type="search" placeholder="搜索插件 / 规则，如 淘宝、Claude、MITM" autocomplete="off">
+          <button class="clear" id="search-clear" type="button" aria-label="清空">✕</button>
+        </div>
+      </div>
+      <div class="catbar" id="catbar"></div>
+    </header>
+    <div class="content">
+      <div class="tips"><b>使用说明：</b>插件点「导入」一键装进 Loon，或复制订阅链接手动添加；标注「需 MITM」的需开启 HTTPS 解密并信任证书。分流规则复制订阅后，在 Loon「分流规则」里添加远程规则并选策略组。去开屏插件首次启用建议重装对应 App 清除缓存素材。</div>
+      <div id="sections"></div>
+      <div class="section-head" id="feedback-anchor"><h2>想要什么插件？</h2><span class="n" id="fb-count"></span></div>
+      <section class="feedback">
+        <p class="hint">留言你想要的 App 去广告或功能插件，想要的人越多越优先做。同名需求会自动合并计数。</p>
+        <form class="fb-form" id="fb-form">
+          <input id="fb-input" maxlength="40" placeholder="App 名称，如：小红书去开屏" autocomplete="off">
+          <button class="btn primary" id="fb-submit" type="submit">提交</button>
+        </form>
+        <div class="fb-list" id="fb-list"><div class="fb-empty">加载中…</div></div>
+      </section>
+    </div>
+    <footer>
+      Kiki 插件站 · 插件与规则均在 <a href="https://github.com/kiki0-zz/QX_rules" target="_blank" rel="noopener">GitHub QX_rules</a> 仓库维护<br>
+      使用前请阅读对应文件内容，遵守当地法律与目标服务条款
+    </footer>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const CDN_BASE = 'https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/';
+    const PLUGINS = [
+      { name: '淘宝闪购去广告@kiki', version: 'v1.0.1', category: '去广告', mitm: true, desc: '去开屏/弹窗广告，接口本地秒回，拦截 QUIC 与 HTTPDNS', icon: 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Taobao.png', fb: ['淘', '#FFF1E6', '#D9480F'], url: CDN_BASE + 'TaobaoFlash_Kiki.plugin' },
+      { name: '智行火车票去广告@kiki', version: 'v1.0.0', category: '去广告', mitm: true, desc: '拦截 tripAds 开屏广告接口，不影响携程其他业务', icon: 'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b8/9f/4b/b89f4ba2-d35f-095c-45c9-c68650e5bb86/AppIcon-0-0-1x_U007epad-0-1-85-220.png/256x256bb.jpg', fb: ['智', '#E7F5FF', '#1864AB'], url: CDN_BASE + 'Zhixing_Kiki.plugin' },
+      { name: '12306去广告@kiki', version: 'v1.0.2', category: '去广告', mitm: true, desc: '开屏秒回空广告不卡跳过页，不碰购票、订单与出行服务', icon: 'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ad/05/62/ad056221-9f87-c034-ce27-00c21a921bf3/AppIcon-0-0-1x_U007epad-0-1-0-0-85-220.png/256x256bb.jpg', fb: ['12', '#FFE8E8', '#C92A2A'], url: CDN_BASE + '12306_Kiki.plugin' },
+      { name: '叮咚买菜去广告@kiki', version: 'v1.0.3', category: '去广告', mitm: true, desc: '仅拦截开屏与预加载广告接口并空响应秒回，不碰购物车与下单', icon: 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8e/ae/c2/8eaec2fc-b57c-a82b-df0f-f115271a2c11/AppIcon-0-0-1x_U007emarketing-0-6-0-0-sRGB-85-220.png/256x256bb.jpg', fb: ['叮', '#EBFBEE', '#2B8A3E'], url: CDN_BASE + 'Dingdong_Kiki.plugin' },
+      { name: '菜鸟去广告@kiki', version: 'v1.0.0', category: '去广告', mitm: true, desc: '清理首页横幅、搜索推荐、商品营销与个人中心广告，保留查寄件', icon: 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Cainiao.png', fb: ['菜', '#E7F5FF', '#0B7285'], url: CDN_BASE + 'Cainiao_Kiki.plugin' },
+      { name: '红果短剧去广告@kiki', version: 'v1.0.0', category: '去广告', mitm: false, desc: '开屏及常见插播广告拦截，覆盖穿山甲广告域，纯规则无脚本', icon: 'https://cdn.jsdelivr.net/gh/Thelongdarkorg/loon-plugins@main/icons/hongguo.jpg', fb: ['红', '#FFF0F6', '#C2255C'], url: CDN_BASE + 'hongguo_ad_block.plugin' },
+      { name: '航旅纵横去广告@kiki', version: 'v1.0.0', category: '去广告', mitm: true, desc: '拦截开屏广告图片路径，不修改航班、行程、值机与登录接口', icon: 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Umetrip.png', fb: ['航', '#E3FAFC', '#0C8599'], url: CDN_BASE + 'AD_umetrip.plugin' },
+      { name: '鲨鱼记账去广告@kiki', version: 'v1.0.0', category: '去广告', mitm: true, desc: '去开屏广告并修复官方开屏配置接口导致的 3 秒启动卡顿', icon: 'https://cdn.jsdelivr.net/gh/lige47/QuanX-icon-rule@main/icon/06jichang/shayu.png', fb: ['鲨', '#FFF9DB', '#B45309'], url: CDN_BASE + 'ADshayujizhang.plugin' },
+      { name: 'Spotify去广告@kiki', version: 'v13', category: '去广告', mitm: true, desc: '首页视频广告与播放广告处理，含首页缓存刷新与自维护脚本', icon: 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Spotify.png', fb: ['Sp', '#EBFBEE', '#15803D'], url: CDN_BASE + 'spotify.plugin' },
+      { name: '苹果分流@kiki', version: 'v1.0', category: '分流', mitm: false, desc: 'App Store、iCloud、TestFlight 直连；News 与 TV+ 走海外策略', icon: 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Apple.png', fb: ['', '#F1F3F5', '#495057'], url: CDN_BASE + 'Apple_Kiki.plugin' },
+      { name: '苹果AI分流@kiki', version: 'v1.0', category: '分流', mitm: false, desc: '覆盖 Apple Intelligence、Siri 与 Private Cloud Compute，置于苹果分流上方', icon: 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Apple_Intelligence.png', fb: ['AI', '#EDF2FF', '#364FC7'], url: CDN_BASE + 'AppleIntelligence_Kiki.plugin' },
+      { name: 'Muse分流@kiki', version: 'v1.0', category: '分流', mitm: false, desc: 'Muse App、网页、Meta 登录、Graph API 与云端虚拟机统一代理', icon: 'https://cdn.jsdelivr.net/gh/lige47/QuanX-icon-rule@main/icon/04ProxySoft/Muse.png', fb: ['M', '#F3F4F6', '#475569'], url: CDN_BASE + 'Muse_Kiki.plugin' },
+      { name: '节点IP风险检测@kiki', version: 'v0.7', category: '工具', mitm: false, desc: '长按节点检测出口 IP、城市、ASN、风险分与纯净度星级报告', icon: 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/Other_icon/120px/Prevent_DNS_Leaks.png', fb: ['IP', '#E6FCF5', '#099268'], url: CDN_BASE + 'IPRisk_Kiki.plugin' },
+      { name: 'PTZone移动版@kiki', version: 'v0.2.6', category: '工具', mitm: true, desc: 'PTZone iPhone 移动端界面适配，种子页紧凑搜索，筛选与热门默认折叠', icon: 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Download.png', fb: ['PT', '#E7F5FF', '#1971C2'], url: CDN_BASE + 'PTZone-Mobile.plugin' }
+    ];
+
+    /* 1b. 分流规则数据源（.list，复制订阅后在 Loon 分流规则里添加远程规则） */
+    const RULES = [
+      ['Chatgpt', 'ChatGPT / OpenAI 服务分流', 'AI'],
+      ['Claude', 'Claude / Anthropic / Claude Code 分流', 'Cl'],
+      ['Google', 'Google 全家桶服务分流', 'G'],
+      ['Meta', 'WhatsApp / Instagram / Facebook / Messenger 分流', 'M'],
+      ['Twitter', 'X / Twitter 分流', 'X'],
+      ['Telegram', 'Telegram 域名与 IP 网段分流', 'Tg'],
+      ['YouTube', 'YouTube 及视频 CDN 分流', 'YT'],
+      ['Tiktok', 'TikTok / ByteDance 海外分流', 'Tk'],
+      ['Spotify', 'Spotify 分流（配合去广告插件使用）', 'Sp'],
+      ['Tailscale', 'Tailscale 控制面与 DERP 中继分流', 'Ts'],
+      ['Speedtest', 'Ookla Speedtest 测速分流', 'St'],
+      ['Qidian', '起点读书分流', '起'],
+      ['MahjongSoul', '雀魂麻将分流', '雀'],
+      ['Luokewangguo', '洛克王国：世界分流', '洛'],
+      ['Pornhub', 'Pornhub 及 CDN 分流', 'Ph'],
+      ['GeoIP_CN', '国内 IP 兜底，GEOIP,CN 选 DIRECT 直连', 'CN']
+    ].map(([file, desc, fbText]) => ({
+      name: file + ' 分流规则', version: '.list', category: '分流规则', mitm: false, isRule: true,
+      desc, icon: '', fb: [fbText, '#EDF2FF', '#364FC7'], url: CDN_BASE + file + '.list'
+    }));
+    RULES.push({
+      name: 'Cloudflare 分流规则', version: '.list', category: '分流规则', mitm: false, isRule: true,
+      desc: 'Cloudflare 域名与 IP 段分流', icon: '', fb: ['CF', '#FFF4E6', '#D9480F'],
+      url: 'https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/Cloudflare.list'
+    });
+    const ITEMS = PLUGINS.concat(RULES);
+const CATS = [
+  {key:'all', label:'全部'},
+  {key:'去广告', label:'去广告'},
+  {key:'分流', label:'分流'},
+  {key:'工具', label:'工具'},
+  {key:'分流规则', label:'规则'},
+];
+const state = {cat:'all', q:'', feedbacks:[],
+  voted:(()=>{try{return new Set(JSON.parse(localStorage.getItem('kiki_hub_voted')||'[]'))}catch(e){return new Set()}})()};
+const $ = id => document.getElementById(id);
+const esc = s => String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+let toastT;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2100);}
+async function copyText(text){
+  if(navigator.clipboard && window.isSecureContext){await navigator.clipboard.writeText(text);return;}
+  const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+  document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+}
+/* nav */
+const ICONS = {
+ 'all':'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ '去广告':'<circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/>',
+ '分流':'<path d="M4 6h6l4 12h6"/><path d="m17 15 3 3-3 3"/><path d="M4 18h6l2.5-7.5"/>',
+ '工具':'<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/>',
+ '分流规则':'<path d="M4 6h16M4 12h16M4 18h10"/>',
+ 'want':'<path d="M12 20s-7-4.5-9.3-9A5.2 5.2 0 0 1 12 6.2 5.2 5.2 0 0 1 21.3 11C19 15.5 12 20 12 20z"/>'
+};
+function countOf(key){return key==='all'?ITEMS.length:ITEMS.filter(p=>p.category===key).length;}
+function buildNav(){
+  const nav=$('side-nav');
+  nav.innerHTML='<div class="nav-label">分类</div>'+CATS.map(c=>
+    `<button type="button" class="nav-item${state.cat===c.key?' active':''}" data-cat="${c.key}">
+       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[c.key]}</svg>
+       ${c.label}<span class="count">${countOf(c.key)}</span></button>`).join('')
+    +`<div class="nav-label">互动</div>
+      <button type="button" class="nav-item" id="nav-want">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS.want}</svg>
+        想要什么插件</button>`;
+  nav.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>setCat(b.dataset.cat));
+  $('nav-want').onclick=()=>$('feedback-anchor').scrollIntoView({behavior:'smooth'});
+  $('catbar').innerHTML=CATS.map(c=>
+    `<button type="button" class="${state.cat===c.key?'active':''}" data-cat="${c.key}">${c.label} ${countOf(c.key)}</button>`).join('')
+    +`<button type="button" id="cat-want">想要什么插件</button>`;
+  $('catbar').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>setCat(b.dataset.cat));
+  $('cat-want').onclick=()=>$('feedback-anchor').scrollIntoView({behavior:'smooth'});
+}
+function setCat(key){state.cat=key;buildNav();render();window.scrollTo({top:0,behavior:'smooth'});}
+/* cards */
+function matchQ(p){
+  const q=state.q.trim().toLowerCase(); if(!q) return true;
+  if(q==='mitm'||q==='需mitm') return !!p.mitm;
+  return [p.name,p.desc,p.category,p.version,p.mitm?'需 mitm':''].join(' ').toLowerCase().includes(q);
+}
+window.__iconErr=function(img){
+  const s=document.createElement('span');s.className='icon-fb';
+  s.style.background=img.dataset.bg||'#eff6ff';s.style.color=img.dataset.fg||'#2563eb';
+  s.textContent=img.dataset.fb||'K';img.replaceWith(s);
+};
+function cardHtml(p){
+  const i=p.name.lastIndexOf('@');
+  const title=i>0?p.name.slice(0,i):p.name, author=i>0?p.name.slice(i):'';
+  const [fb,bg,fg]=p.fb||[title.slice(0,1),'#eff6ff','#2563eb'];
+  const icon=p.icon
+    ?`<img class="icon" src="${esc(p.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="${esc(fb)}" data-bg="${esc(bg)}" data-fg="${esc(fg)}" onerror="window.__iconErr(this)">`
+    :`<span class="icon-fb" style="background:${esc(bg)};color:${esc(fg)}">${esc(fb)}</span>`;
+  const imp=p.isRule?'':`<a class="btn primary" href="loon://import?plugin=${encodeURIComponent(p.url)}">导入</a>`;
+  return `<article class="card">
+    <div class="card-head">${icon}<span class="ver-badge">${esc(p.version)}</span></div>
+    <div class="card-name" title="${esc(p.name)}">${esc(title)}</div>
+    <div class="card-tags"><span class="tag">${esc(author||p.category)}</span>${author?`<span class="tag rule">${esc(p.category)}</span>`:''}${p.isRule?'<span class="tag rule">远程规则</span>':''}${p.mitm?'<span class="tag mitm">需 MITM</span>':''}</div>
+    <p class="card-desc" title="${esc(p.desc)}">${esc(p.desc)}</p>
+    <div class="actions"><button type="button" class="btn js-copy" data-url="${esc(p.url)}">${p.isRule?'复制订阅':'复制'}</button>${imp}</div>
+  </article>`;
+}
+function render(){
+  const matched=ITEMS.filter(matchQ);
+  const groups=state.cat==='all'?CATS.slice(1):CATS.filter(c=>c.key===state.cat);
+  $('page-title').textContent=CATS.find(c=>c.key===state.cat).label;
+  const shown=state.cat==='all'?matched.length:matched.filter(p=>p.category===state.cat).length;
+  $('page-sub').textContent=state.q?`搜索「${state.q}」· ${shown} 条`:`共 ${shown} 条 · 插件 ${PLUGINS.length} · 规则 ${RULES.length}`;
+  let html='';
+  for(const g of groups){
+    const list=matched.filter(p=>p.category===g.key);
+    if(!list.length) continue;
+    html+=`<div class="section-head"><h2>${g.label==='规则'?'分流规则':g.label}</h2><span class="n">${list.length} 条</span></div>
+           <div class="grid">${list.map(cardHtml).join('')}</div>`;
+  }
+  $('sections').innerHTML=html||'<div class="grid"><div class="empty">没有找到匹配的插件或规则，换个关键词试试</div></div>';
+}
+$('sections').addEventListener('click',async e=>{
+  const btn=e.target.closest('.js-copy'); if(!btn) return;
+  const old=btn.textContent;
+  try{await copyText(btn.dataset.url);btn.classList.add('copied');btn.textContent='已复制';toast('订阅链接已复制');}
+  catch(err){toast('复制失败，请手动复制');}
+  setTimeout(()=>{btn.classList.remove('copied');btn.textContent=old;},1600);
+});
+const searchInput=$('search-input');
+searchInput.addEventListener('input',()=>{
+  state.q=searchInput.value;
+  $('search-wrap').classList.toggle('has-val',!!state.q);
+  render();
+});
+$('search-clear').onclick=()=>{state.q='';searchInput.value='';$('search-wrap').classList.remove('has-val');render();searchInput.focus();};
+/* theme */
+function toggleTheme(){
+  const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=next;
+  try{localStorage.setItem('kiki_hub_theme',next)}catch(e){}
+}
+$('theme-toggle').onclick=toggleTheme;
+$('theme-toggle-m').onclick=toggleTheme;
+/* feedback */
+function fmtTime(ts){
+  if(!ts) return '';
+  const d=new Date(ts); if(isNaN(d)) return '';
+  const s=Math.floor((Date.now()-d)/1000);
+  if(s<60) return '刚刚'; if(s<3600) return Math.floor(s/60)+' 分钟前';
+  if(s<86400) return Math.floor(s/3600)+' 小时前'; if(s<86400*30) return Math.floor(s/86400)+' 天前';
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function renderFeedback(){
+  const items=[...state.feedbacks].sort((a,b)=>(b.votes||0)-(a.votes||0)||(b.ts||0)-(a.ts||0));
+  $('fb-count').textContent=items.length?`共 ${items.length} 条`:'';
+  $('fb-list').innerHTML=items.length?items.map(it=>{
+    const voted=state.voted.has(it.id);
+    const text=(it.app||'')+(it.note?'：'+it.note:'');
+    return `<div class="fb-item"><div class="fb-body">
+        <div class="fb-text">${esc(text)}</div>
+        <div class="fb-sub">${esc(fmtTime(it.ts))}</div></div>
+      <button type="button" class="want${voted?' voted':''}" data-id="${esc(it.id)}">${voted?'已想要':'我也想要'} <span class="c">${it.votes||0}</span></button></div>`;
+  }).join(''):'<div class="fb-empty">还没有留言，来提第一个插件需求吧</div>';
+}
+async function loadFeedback(){
+  try{
+    const res=await fetch('/api/feedback',{headers:{Accept:'application/json'}});
+    if(!res.ok) throw new Error(res.status);
+    const data=await res.json();
+    state.feedbacks=Array.isArray(data)?data:(data.items||[]);
+    renderFeedback();
+  }catch(e){$('fb-list').innerHTML='<div class="fb-empty">留言加载失败，请稍后刷新重试</div>';}
+}
+$('fb-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const app=$('fb-input').value.trim(); if(!app) return;
+  const btn=$('fb-submit'); btn.disabled=true; btn.textContent='提交中…';
+  try{
+    const res=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({app})});
+    if(res.status===429){toast('提交太频繁，稍等几秒再试');return;}
+    if(!res.ok) throw new Error(res.status);
+    $('fb-input').value=''; await loadFeedback(); toast('已提交，感谢留言');
+  }catch(err){toast('提交失败，请稍后再试');}
+  finally{btn.disabled=false;btn.textContent='提交';}
+});
+$('fb-list').addEventListener('click',async e=>{
+  const btn=e.target.closest('.want'); if(!btn) return;
+  const id=btn.dataset.id;
+  if(state.voted.has(id)){toast('你已经点过「我也想要」了');return;}
+  const it=state.feedbacks.find(x=>x.id===id); if(!it) return;
+  it.votes=(it.votes||0)+1; state.voted.add(id);
+  try{localStorage.setItem('kiki_hub_voted',JSON.stringify([...state.voted]))}catch(err){}
+  renderFeedback();
+  try{
+    const res=await fetch('/api/feedback/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+    if(!res.ok) throw new Error(res.status);
+    toast('已记入「我也想要」+1');
+  }catch(err){
+    it.votes--; state.voted.delete(id);
+    try{localStorage.setItem('kiki_hub_voted',JSON.stringify([...state.voted]))}catch(e2){}
+    renderFeedback(); toast('操作失败，请稍后重试');
+  }
+});
+buildNav(); render(); loadFeedback();
+</script>
+</body>
+</html>
