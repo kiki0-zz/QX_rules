@@ -1,12 +1,12 @@
 #!name = Spotify去广告@kiki
-#!desc=v13.0.0 Spotify 首页视频广告与播放广告兼容修订；配置和首页缓存刷新、自维护首页脚本，失效时查看日志。
+#!desc=v1.0.0 Spotify 首页视频广告与播放广告兼容修订；配置和首页缓存刷新、自维护首页脚本，失效时查看日志。
 #!author=kiki (参考 001ProMax、app2smile、devchristian1337)
 #!tag=去广告
 #!loon_version=3.5.1(983)
 #!homepage=https://github.com/kiki0-zz/QX_rules/blob/main/loon/master/spotify.plugin
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Spotify.png
-#!date=2026-12-01
-# v13: 首页广告与播放广告兼容修订；不改分流、音频 CDN 或主配置。
+#!date=2026-12-26
+# v1.0.0: 首页广告与播放广告兼容修订；不改分流、音频 CDN 或主配置。
 # 仅安装本插件：请关闭可莉、墨鱼或其他 Spotify 解锁/去广告插件，避免响应脚本互相覆盖。
 # 需要 Loon HTTPS 解密证书可信、MitM 正常；更新插件后彻底退出 Spotify 并重新登录。
 # 音质不要设置“超高”。客户端或服务端更新后可能失效，不保证所有广告都能移除。
