@@ -1,0 +1,14 @@
+#!name = 叮咚买菜去广告@kiki
+#!desc = v1.0.0 只拦截开屏与预加载广告接口，空响应秒回，不碰商品、购物车与下单接口；极简版，按请求日志维护。
+#!author = kiki
+#!homepage = https://github.com/kiki0-zz/QX_rules
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8e/ae/c2/8eaec2fc-b57c-a82b-df0f-f115271a2c11/AppIcon-0-0-1x_U007emarketing-0-6-0-0-sRGB-85-220.png/256x256bb.jpg
+#!tag = 去广告
+
+[Rewrite]
+^https?:\/\/maicai\.api\.ddxq\.mobi\/advert\/startUpScreen reject-dict
+^https?:\/\/maicai\.api\.ddxq\.mobi\/advert\/getPreloadAd reject-dict
+^https?:\/\/maicai\.api\.ddxq\.mobi\/vip\/getVipAd reject-dict
+
+[MitM]
+hostname = maicai.api.ddxq.mobi
