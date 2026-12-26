@@ -1,7 +1,7 @@
 # NAME: TikTok
 # AUTHOR: kiki
-# UPDATED: 2026-12-02
-# TOTAL: 58
+# UPDATED: 2026-12-26
+# TOTAL: 61
 # Sources: https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Loon/TikTok/TikTok.list ; https://github.com/v2ray/domain-list-community/blob/master/data/tiktok
 # Avoid broad snssdk.com and ipstatp.com (shared domestic services). Other shared overseas CDN suffixes retained for playback compatibility; inspect logs before adding shared domains.
 
@@ -66,3 +66,8 @@ DOMAIN,p1-tt.byteimg.com
 DOMAIN,p26-tt.byteimg.com
 DOMAIN,p3-tt-ipv6.byteimg.com
 DOMAIN,p9-tt.byteimg.com
+
+# 2026-12-26: playback CDN suffixes observed missing (byteimg/byted are shared ByteDance CDN; akamaized only specific TikTok host to avoid broad match)
+DOMAIN-SUFFIX,byteimg.com
+DOMAIN-SUFFIX,byted.org
+DOMAIN,v16m-default.akamaized.net
