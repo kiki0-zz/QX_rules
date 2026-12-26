@@ -8,11 +8,11 @@
 <meta name="description" content="Kiki 自用维护的 Loon 去广告插件、分流插件、工具与分流规则，一键导入 Loon 或复制订阅链接。">
 <script>(function(){try{var s=localStorage.getItem('kiki_hub_theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();</script>
 <style>
-:root{--sidebar-w:240px;--primary:#3b82f6;--primary-dark:#2563eb;--bg:#f0f2f5;--card:#fff;--text:#1f2937;--sub:#6b7280;--faint:#9ca3af;--border:#e5e7eb;--hover:#f3f6fb;--chip:#eff6ff;--amber-bg:#fffbeb;--amber:#b45309;--shadow:0 1px 2px rgba(16,24,40,.05)}
-[data-theme=dark]{--bg:#111827;--card:#1f2937;--text:#f3f4f6;--sub:#9ca3af;--faint:#6b7280;--border:#374151;--hover:#273549;--chip:rgba(59,130,246,.16);--amber-bg:rgba(245,158,11,.14);--amber:#fbbf24;--shadow:none}
+:root{--sidebar-w:240px;--primary:#3b82f6;--primary-dark:#2563eb;--bg:#f0f2f5;--card:#fff;--text:#1f2937;--sub:#6b7280;--faint:#9ca3af;--border:#e5e7eb;--hover:#f3f6fb;--chip:#eff6ff;--amber-bg:#fffbeb;--amber:#b45309;--shadow:0 1px 2px rgba(16,24,40,.05);--grid-line:rgba(15,23,42,.045)}
+[data-theme=dark]{--bg:#111827;--card:#1f2937;--text:#f3f4f6;--sub:#9ca3af;--faint:#6b7280;--border:#374151;--hover:#273549;--chip:rgba(59,130,246,.16);--amber-bg:rgba(245,158,11,.14);--amber:#fbbf24;--shadow:none;--grid-line:rgba(255,255,255,.04)}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background-color:var(--bg);background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:24px 24px;color:var(--text);font-size:15px;line-height:1.5}
 a{color:inherit;text-decoration:none}
 button{font:inherit;cursor:pointer;background:none;border:none;color:inherit}
 .layout{display:flex;min-height:100vh}
@@ -54,28 +54,28 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit}
 .section-head h2{font-size:16px;font-weight:700}
 .section-head h2::before{content:"#";color:#c3ccd9;margin-right:6px;font-weight:500}
 .section-head .n{font-size:12px;color:var(--faint)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;transition:transform .15s,box-shadow .15s,border-color .15s}
-.card:hover{transform:translateY(-2px);border-color:#c9d8f2;box-shadow:0 6px 18px rgba(16,24,40,.08)}
-[data-theme=dark] .card:hover{border-color:#3b4c66;box-shadow:none}
-.card-top{display:flex;align-items:center;gap:11px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:0 8px 20px rgba(59,130,246,.14)}
+[data-theme=dark] .card:hover{box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .icon{width:42px;height:42px;border-radius:10px;flex-shrink:0;object-fit:cover;background:var(--bg)}
-.icon-fb{width:42px;height:42px;border-radius:10px;flex-shrink:0;display:grid;place-items:center;font-size:14px;font-weight:700}
-.card-name{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card-name .author{color:var(--faint);font-weight:500;font-size:12px}
-.badges{display:flex;gap:5px;margin-top:3px;flex-wrap:wrap}
-.badge{font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:20px;background:var(--chip);color:var(--primary-dark)}
-[data-theme=dark] .badge{color:#93c5fd}
-.badge.mitm{background:var(--amber-bg);color:var(--amber)}
-.badge.rule{background:var(--bg);color:var(--sub)}
-.card-desc{font-size:12.5px;color:var(--sub);line-height:1.55;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.card-foot{display:flex;align-items:center;gap:8px;border-top:1px solid var(--border);padding-top:10px}
-.card-cat{font-size:11px;color:var(--faint)}
-.actions{margin-left:auto;display:flex;gap:7px}
-.btn{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:6px 13px;border-radius:7px;border:1px solid var(--border);color:var(--sub);transition:.15s}
+.icon-fb{width:42px;height:42px;border-radius:10px;flex-shrink:0;display:grid;place-items:center;font-size:13px;font-weight:700}
+.ver-badge{font-size:10.5px;font-weight:700;line-height:1.6;padding:0 8px;border-radius:20px;background:var(--chip);color:var(--primary-dark);white-space:nowrap}
+[data-theme=dark] .ver-badge{color:#93c5fd}
+.card-name{font-size:.95rem;font-weight:700;line-height:1.35;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-tags{display:flex;gap:5px;margin-top:5px;flex-wrap:nowrap;overflow:hidden}
+.tag{font-size:10.5px;font-weight:600;line-height:1.6;padding:0 7px;border-radius:5px;background:var(--chip);color:var(--primary-dark);white-space:nowrap}
+[data-theme=dark] .tag{color:#93c5fd}
+.tag.mitm{background:var(--amber-bg);color:var(--amber)}
+.tag.rule{background:var(--bg);color:var(--sub)}
+.card-desc{font-size:.78rem;color:var(--sub);line-height:1.5;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions{display:flex;gap:7px;margin-top:12px;padding-top:11px;border-top:1px solid var(--border)}
+.actions .btn{flex:1;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;line-height:1.5;padding:5px 10px;border-radius:7px;border:1px solid var(--border);color:var(--sub);background:var(--card);transition:.15s}
 .btn:hover{border-color:var(--primary);color:var(--primary)}
 .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
-.btn.primary:hover{background:var(--primary-dark)}
+.btn.primary:hover{background:var(--primary-dark);color:#fff}
 .btn.copied{border-color:#10b981;color:#059669}
 .empty{grid-column:1/-1;text-align:center;color:var(--faint);padding:48px 0;font-size:14px}
 /* feedback */
@@ -114,7 +114,8 @@ footer a:hover{color:var(--primary)}
   .catbar button{flex-shrink:0;font-size:13px;font-weight:600;color:var(--sub);background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px 15px;transition:.15s}
   .catbar button.active{background:var(--primary);border-color:var(--primary);color:#fff}
   .content{padding:16px 16px 6px}
-  .grid{grid-template-columns:1fr;gap:11px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .card{padding:12px}
   footer{margin:24px 16px 0}
 }
 .theme-m{display:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--card);place-items:center;color:var(--sub);flex-shrink:0;margin-left:auto}
@@ -284,18 +285,11 @@ function cardHtml(p){
     :`<span class="icon-fb" style="background:${esc(bg)};color:${esc(fg)}">${esc(fb)}</span>`;
   const imp=p.isRule?'':`<a class="btn primary" href="loon://import?plugin=${encodeURIComponent(p.url)}">导入</a>`;
   return `<article class="card">
-    <div class="card-top">${icon}
-      <div style="min-width:0">
-        <div class="card-name" title="${esc(p.name)}">${esc(title)}${author?` <span class="author">${esc(author)}</span>`:''}</div>
-        <div class="badges"><span class="badge">${esc(p.version)}</span>${p.isRule?'<span class="badge rule">远程规则</span>':''}${p.mitm?'<span class="badge mitm">需 MITM</span>':''}</div>
-      </div>
-    </div>
+    <div class="card-head">${icon}<span class="ver-badge">${esc(p.version)}</span></div>
+    <div class="card-name" title="${esc(p.name)}">${esc(title)}</div>
+    <div class="card-tags"><span class="tag">${esc(author||p.category)}</span>${author?`<span class="tag rule">${esc(p.category)}</span>`:''}${p.isRule?'<span class="tag rule">远程规则</span>':''}${p.mitm?'<span class="tag mitm">需 MITM</span>':''}</div>
     <p class="card-desc" title="${esc(p.desc)}">${esc(p.desc)}</p>
-    <div class="card-foot"><span class="card-cat">${esc(p.category)}</span>
-      <div class="actions">
-        <button type="button" class="btn js-copy" data-url="${esc(p.url)}">${p.isRule?'复制订阅':'复制'}</button>${imp}
-      </div>
-    </div>
+    <div class="actions"><button type="button" class="btn js-copy" data-url="${esc(p.url)}">${p.isRule?'复制订阅':'复制'}</button>${imp}</div>
   </article>`;
 }
 function render(){
