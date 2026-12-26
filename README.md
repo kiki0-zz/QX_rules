@@ -1,81 +1,87 @@
 # QX_rules
 
-Loon 分流规则、去广告与功能插件、以及脱敏主配置模板集合。
+Loon 分流规则、去广告与功能插件集合，由 [@kiki](https://github.com/kiki0-zz) 日常使用并持续维护。
 
-仓库内容按个人日常使用维护，覆盖 ChatGPT、Claude、Google、Meta、Twitter、Telegram、YouTube、TikTok、Spotify、Cloudflare、Tailscale、起点读书、国内 IP 兜底以及部分常用 App 的规则和插件。
+覆盖 Muse、ChatGPT、Claude、Google、Meta、Twitter/X、Telegram、YouTube、TikTok、Spotify、Apple、Cloudflare、Tailscale 等常用服务的分流规则，以及淘宝闪购、智行火车票、菜鸟、红果短剧等 App 的去广告插件。
 
-> 规则和脚本会受到目标服务、客户端版本和网络环境变化影响。使用前请阅读对应文件内容，并遵守当地法律、目标服务条款和版权要求。
+> 规则和脚本会受目标服务、客户端版本和网络环境变化影响。使用前请阅读对应文件内容，并遵守当地法律、目标服务条款和版权要求。
+
+## 插件订阅
+
+插件统一命名为「功能@kiki」，描述开头带版本号，方便确认更新是否生效。订阅链接提供两种，指向同一文件，任选其一：
+
+- **jsDelivr（推荐）**：CDN 加速，国内更快，更新生效更可控
+- **GitHub raw（备用）**：官方直出，更新后有几分钟缓存延迟
+
+| 插件 | 说明 | MITM | jsDelivr 订阅 | raw 订阅 |
+| --- | --- | --- | --- | --- |
+| 淘宝闪购去广告@kiki | 去开屏/弹窗广告，开屏接口本地秒回，拦截 QUIC 与 HTTPDNS | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/TaobaoFlash_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/TaobaoFlash_Kiki.plugin) |
+| 智行火车票去广告@kiki | 拦截 tripAds 开屏广告接口，不影响携程其他业务 | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/Zhixing_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Zhixing_Kiki.plugin) |
+| 菜鸟去广告@kiki | 清理首页横幅、搜索推荐、个人中心广告 | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/Cainiao_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Cainiao_Kiki.plugin) |
+| 红果短剧去广告@kiki | 开屏及插播广告拦截，纯规则无脚本 | 不需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/hongguo_ad_block.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/hongguo_ad_block.plugin) |
+| Spotify去广告@kiki | 首页视频广告与播放广告处理 | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/spotify.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/spotify.plugin) |
+| 航旅纵横去广告@kiki | 去开屏广告，不动航班/值机/登录接口 | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/AD_umetrip.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/AD_umetrip.plugin) |
+| 鲨鱼记账去广告@kiki | 去开屏并修复启动卡顿 | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/ADshayujizhang.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/ADshayujizhang.plugin) |
+| 苹果分流@kiki | App Store、iCloud、TestFlight 直连；News/TV+ 走海外策略 | 不需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/Apple_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Apple_Kiki.plugin) |
+| 苹果AI分流@kiki | Apple Intelligence、Siri、Private Cloud Compute | 不需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/AppleIntelligence_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/AppleIntelligence_Kiki.plugin) |
+| Muse分流@kiki | Muse App、网页、Meta 登录统一代理 | 不需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/Muse_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Muse_Kiki.plugin) |
+| 节点IP风险检测@kiki | 出口 IP、ASN、风险分报告，长按节点触发 | 不需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/IPRisk_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/IPRisk_Kiki.plugin) |
+| PTZone移动版@kiki | PTZone iPhone 移动端适配 | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/PTZone-Mobile.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/PTZone-Mobile.plugin) |
+
+安装提示：
+
+1. 只导入自己需要的插件，不要一次性全部启用；同一 App 只开一个去广告插件。
+2. 标注需要 MITM 的插件，需在 Loon 里开启 HTTPS 解密并信任证书。
+3. 去开屏类插件首次启用后，建议卸载重装对应 App，清除本地缓存的开屏素材。
+4. 苹果AI分流请放在苹果分流上方；分流类插件按提示选择策略组。
+5. App 出现白屏、无法登录或播放异常时，先关闭相关插件排查冲突。
+
+## 分流规则（`.list`）
+
+目录：[loon/master](loon/master/)，订阅方式同上，把链接里的文件名换成对应 `.list` 即可。
+
+| 文件 | 内容 |
+| --- | --- |
+| [Chatgpt.list](loon/master/Chatgpt.list) | ChatGPT / OpenAI |
+| [Claude.list](loon/master/Claude.list) | Claude、Anthropic、Claude Code |
+| [Google.list](loon/master/Google.list) | Google 服务 |
+| [Meta.list](loon/master/Meta.list) | WhatsApp、Instagram、Facebook、Messenger |
+| [Twitter.list](loon/master/Twitter.list) | X / Twitter |
+| [Telegram.list](loon/master/Telegram.list) | Telegram 域名与网段 |
+| [YouTube.list](loon/master/YouTube.list) | YouTube 及视频 CDN |
+| [Tiktok.list](loon/master/Tiktok.list) | TikTok 及 ByteDance 海外域名 |
+| [Spotify.list](loon/master/Spotify.list) | Spotify 分流（[说明](loon/master/Spotify.README.md)） |
+| [Cloudflare.list](Cloudflare.list) | Cloudflare 域名与网段 |
+| [Tailscale.list](loon/master/Tailscale.list) | Tailscale 控制面与 DERP |
+| [Speedtest.list](loon/master/Speedtest.list) | Ookla Speedtest |
+| [Qidian.list](loon/master/Qidian.list) | 起点读书及阅文核心域名 |
+| [MahjongSoul.list](loon/master/MahjongSoul.list) | 雀魂麻将 |
+| [Luokewangguo.list](loon/master/Luokewangguo.list) | 《洛克王国：世界》及腾讯服务 |
+| [Pornhub.list](loon/master/Pornhub.list) | Pornhub 及 CDN |
+| [GeoIP_CN.list](loon/master/GeoIP_CN.list) | 国内 IP 兜底（`GEOIP,CN`，选 DIRECT） |
+
+## 脱敏主配置模板
+
+[Kiki_Loon_Stable.lcf](loon/master/Kiki_Loon_Stable.lcf)：不含机场订阅 token、自建节点凭据、家庭网络信息或 MITM 证书私钥。导入后需自行恢复私有订阅与证书。
 
 ## 项目结构
 
 ```text
 QX_rules/
-├── Cloudflare.list      # Cloudflare 远程分流规则（保持根目录兼容）
-├── loon/master/         # Loon 分流规则（.list）、插件（.plugin）与脱敏主配置（.lcf）
-├── js/                  # 插件引用的辅助脚本（.js）
-├── tools/ptzone-mobile/ # PTZone-Mobile.plugin 的构建与测试源码
-├── scripts/             # Loon MCP CLI 自动化脚本
+├── Cloudflare.list      # Cloudflare 远程分流规则（根目录兼容）
+├── loon/master/         # Loon 分流规则、插件与脱敏主配置
+├── js/                  # 插件引用的辅助脚本
+├── tools/ptzone-mobile/ # PTZone 插件构建源码
+├── scripts/             # Loon MCP 自动化脚本
 └── README.md
 ```
-
-## Loon 规则
-
-目录：[loon/master](loon/master/)
-
-### 分流规则（`.list`）
-
-| 文件 | 内容 |
-| --- | --- |
-| [Cloudflare.list](Cloudflare.list) | Cloudflare 相关域名与网段 |
-| [Chatgpt.list](loon/master/Chatgpt.list) | ChatGPT / OpenAI 相关域名和网段 |
-| [Claude.list](loon/master/Claude.list) | Claude、Anthropic、Claude Code 相关域名 |
-| [GeoIP_CN.list](loon/master/GeoIP_CN.list) | 国内 IP 兜底（仅含 `GEOIP,CN`，挂在 `ChinaASN.list` 之后并选 `DIRECT`） |
-| [Google.list](loon/master/Google.list) | Google 服务和相关资源 |
-| [Luokewangguo.list](loon/master/Luokewangguo.list) | 《洛克王国：世界》及腾讯服务、HTTPDNS |
-| [MahjongSoul.list](loon/master/MahjongSoul.list) | 雀魂麻将分流规则 |
-| [Meta.list](loon/master/Meta.list) | WhatsApp、Instagram、Facebook、Messenger 与共享媒体/登录域名合并规则 |
-| [Pornhub.list](loon/master/Pornhub.list) | Pornhub、CDN 和页面依赖域名 |
-| [Qidian.list](loon/master/Qidian.list) | 起点读书及阅文核心域名（福利中心广告放行需在本地 `[Rule]` 配置） |
-| [Speedtest.list](loon/master/Speedtest.list) | Ookla Speedtest |
-| [Spotify.list](loon/master/Spotify.list) | Spotify 稳定分流规则（[说明](loon/master/Spotify.README.md)） |
-| [Tailscale.list](loon/master/Tailscale.list) | Tailscale 控制面与 DERP 域名 |
-| [Telegram.list](loon/master/Telegram.list) | Telegram 域名、IPv4 和 IPv6 网段 |
-| [Tiktok.list](loon/master/Tiktok.list) | TikTok、视频 CDN 和 ByteDance 海外域名 |
-| [Twitter.list](loon/master/Twitter.list) | X / Twitter 稳定分流规则 |
-| [YouTube.list](loon/master/YouTube.list) | YouTube、视频 CDN 和图片资源 |
-
-### 插件（`.plugin`）
-
-| 文件 | 内容 | 额外要求 |
-| --- | --- | --- |
-| [AppleIntelligence_Kiki.plugin](loon/master/AppleIntelligence_Kiki.plugin) | 苹果 AI、Siri、搜索及 Private Cloud Compute | 仅规则；排序在 `Apple_Kiki.plugin` 之前 |
-| [Apple_Kiki.plugin](loon/master/Apple_Kiki.plugin) | 苹果综合分流（App Store、账号、iCloud、系统更新、TestFlight 直连；News/TV+/Private Relay 走代理） | 仅规则 |
-| [AD_umetrip.plugin](loon/master/AD_umetrip.plugin) | 航旅纵横 Pro 安全去开屏广告 | 需要 MitM |
-| [ADshayujizhang.plugin](loon/master/ADshayujizhang.plugin) | 鲨鱼记账开屏配置与广告处理 | 需要 MitM |
-| [Cainiao_Kiki.plugin](loon/master/Cainiao_Kiki.plugin) | 菜鸟极简去广告 | 需要 MitM |
-| [IPRisk_Kiki.plugin](loon/master/IPRisk_Kiki.plugin) | 节点 IP 风险检测（Kiki版 v0.7，[JS 源码](js/ip_risk_kiki.js)） | 仅长按节点手动触发，免 MitM |
-| [Muse_Kiki.plugin](loon/master/Muse_Kiki.plugin) | Muse AI 分流 | 仅规则 |
-| [PTZone-Mobile.plugin](loon/master/PTZone-Mobile.plugin) | PTZone iPhone 移动端适配（[说明](loon/master/PTZone-Mobile.README.md)） | 需要 MitM |
-| [Zhixing_Kiki.plugin](loon/master/Zhixing_Kiki.plugin) | 智行火车票去开屏广告 | 需要 MitM |
-| [hongguo_ad_block.plugin](loon/master/hongguo_ad_block.plugin) | 红果短剧去开屏 / 常见插播广告 | 免 MitM、无远程脚本 |
-| [spotify.plugin](loon/master/spotify.plugin) | Spotify 去广告与首页兼容（[首页脚本](js/spotify-home-kiki.js)） | 需要 MitM，避免与其他 Spotify 插件同开 |
-
-### 脱敏主配置模板
-
-- [Kiki_Loon_Stable.lcf](loon/master/Kiki_Loon_Stable.lcf)：不含任何机场订阅 token、自建节点凭据、家庭网络信息或 MITM 证书私钥。在手机导入后需自行恢复私有订阅与证书，并重命名为私有文件名。
-
-## 使用建议
-
-1. 只导入自己需要的规则或插件，不要一次性全部启用。
-2. 先确认本地策略组名称、规则顺序和最终匹配策略。
-3. 使用 `[MitM]`、`[Rewrite]` 或 `[Script]` 时，确认已安装并信任客户端证书。
-4. 如果 App 无法登录、白屏或播放异常，先关闭相关插件，检查是否与其他规则集或重写脚本冲突。
-5. 规则更新由客户端的远程资源机制决定；服务端接口变化后，旧规则可能需要重新维护。
 
 ## 免责声明
 
 - 本仓库仅用于个人学习、测试和网络规则研究。
-- 部分规则和脚本可能来自公开网络或在公开内容基础上整理，版权归原作者及相关权利人所有。
+- 部分规则和脚本在公开内容基础上整理，版权归原作者及相关权利人所有。
 - 请勿将本仓库内容用于绕过付费、侵犯版权、破坏服务或其他违法用途。
-- 如果内容侵犯你的合法权益，请提交 Issue 说明具体文件和原因，我会及时核查处理。
+- 如内容侵犯你的合法权益，请提交 Issue 说明具体文件和原因，我会及时核查处理。
 - 使用本仓库造成的任何账号、设备、数据或服务问题，由使用者自行负责。
+
+如果这些规则对你有帮助，欢迎点个 Star ⭐

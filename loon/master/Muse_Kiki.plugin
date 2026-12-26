@@ -1,4 +1,4 @@
-#!name = Muse AI 分流（KK版）
+#!name = Muse分流@kiki
 #!desc = v1.0 Muse App、网页、Meta 登录、Graph API、云端虚拟机及内容资源统一代理。请选择固定且可用的出口策略组；不修改主配置、不需要 MITM。
 #!author = kiki
 #!homepage = https://github.com/kiki0-zz/QX_rules

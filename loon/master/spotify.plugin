@@ -1,5 +1,5 @@
-#!name=Spotify 去广告 · Kiki v13
-#!desc=Spotify 首页视频广告与播放广告兼容修订；配置和首页缓存刷新、自维护首页脚本，失效时查看日志。
+#!name = Spotify去广告@kiki
+#!desc=v13 Spotify 首页视频广告与播放广告兼容修订；配置和首页缓存刷新、自维护首页脚本，失效时查看日志。
 #!author=kiki (参考 001ProMax、app2smile、devchristian1337)
 #!tag=去广告
 #!loon_version=3.5.1(983)
