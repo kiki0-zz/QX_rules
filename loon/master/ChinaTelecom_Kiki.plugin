@@ -1,0 +1,24 @@
+#!name = 中国电信去广告@kiki
+#!desc = v1.0.0 中国电信去开屏广告：拦截 welcome 开屏动画与 21cn 广告域名，参考 fmz200 合集电信条目。首次启用若仍有开屏，请卸载重装中国电信清除缓存；仍无效需抓包确认新接口。
+#!author = kiki
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/cd/8b/a7/cd8ba720-a9b2-6d93-668d-6cf2b111372d/AppIcon-0-0-1x_U007ephone-0-1-0-sRGB-85-220.png/256x256bb.jpg
+#!homepage = https://github.com/kiki0-zz/QX_rules
+#!system = iOS,iPadOS
+#!date = 2026-12-27
+#!tag = 去广告
+
+[Rule]
+# 电信广告域名（21cn 系）
+DOMAIN,ad.21cn.com,REJECT
+DOMAIN,ad.k.21cn.com,REJECT
+DOMAIN,admarket.21cn.com,REJECT
+DOMAIN,adshows.21cn.com,REJECT
+
+[Rewrite]
+# 中国电信 App 开屏动画
+^https?:\/\/zt-app\.go189\.cn\/zt-app\/welcome\/.*?Animation reject-img
+# 天翼云盘开屏（同属电信系，一并拦截）
+^https?:\/\/cloud\.189\.cn\/include\/splash\/ reject
+
+[Mitm]
+hostname = zt-app.go189.cn, cloud.189.cn
