@@ -1,5 +1,5 @@
 /**
- * 节点风险检测 v1.2.1
+ * 节点风险检测 v1.2.2
  * Loon Generic script; runs ONLY when launched from a node/strategy menu.
  * Primary source: Net.Coffee (trust score, native/broadcast, IDC/ISP, Radar human/bot ratio,
  * 0-100 abuse risk score, 10-point TikTok/Social/AI scene assessment, 12-engine DNSBL).
@@ -592,30 +592,31 @@
 
       var showDetails = conf && (conf.show_details === true || conf.show_details === 'true');
 
-      // Helpers tailored for Loon's iOS NSAttributedString HTML renderer
+      // Helpers tailored for Loon's iOS NSAttributedString HTML renderer (pure div/span; iOS UIKit flattens <td>)
       var FONT = '-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif';
-      var DIVIDER = '<div style="color:#cbd5e1;font-size:11px;line-height:1.1;margin:6px 0;">──────────────────</div>';
+      var DIVIDER = '<div style="color:#cbd5e1;font-size:11px;line-height:1.05;margin:5px 0;">──────────────────</div>';
       function repeatChar(ch, n) {
         var out = '';
         for (var i = 0; i < n; i++) out += ch;
         return out;
       }
       function secTitle(title) {
-        return '<div style="font-family:' + FONT + ';font-size:12px;font-weight:700;color:#64748b;margin:0 0 3px;"><span style="color:#2563eb;">▎</span>' + htmlEsc(title) + '</div>';
+        return '<div style="font-size:12px;font-weight:700;color:#64748b;margin:0 0 2px;"><span style="color:#2563eb;">▎</span>' + htmlEsc(title) + '</div>';
       }
-      function trRow(label, valHtml, sizePx, valColor) {
-        var sz = sizePx || 13;
-        var vc = valColor || '#1e293b';
-        return '<tr>' +
-          '<td width="64" valign="top" style="width:64px;padding:1.5px 6px 1.5px 0;font-family:' + FONT + ';font-size:' + sz + 'px;line-height:1.5;color:#64748b;white-space:nowrap;">' + htmlEsc(label) + '</td>' +
-          '<td valign="top" style="padding:1.5px 0;font-family:' + FONT + ';font-size:' + sz + 'px;line-height:1.5;color:' + vc + ';">' + valHtml + '</td>' +
-          '</tr>';
+      function row(label, valHtml) {
+        return '<div style="font-size:13px;line-height:1.5;margin:1.5px 0;color:#1e293b;">' +
+          '<span style="color:#64748b;">' + htmlEsc(label) + '　</span>' + valHtml + '</div>';
       }
-      function makeTable(rows) {
-        return '<table border="0" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;">' + rows.join('') + '</table>';
+      function rawRow(labelHtml, valHtml) {
+        return '<div style="font-size:13px;line-height:1.5;margin:1.5px 0;color:#1e293b;">' +
+          '<span style="color:#64748b;">' + labelHtml + '</span>' + valHtml + '</div>';
+      }
+      function metaRow(label, valHtml) {
+        return '<div style="font-size:12px;line-height:1.45;margin:1.5px 0;color:#475569;">' +
+          '<span style="color:#64748b;">' + htmlEsc(label) + '　</span>' + valHtml + '</div>';
       }
       function detailRow(label, val) {
-        return '<div style="font-family:' + FONT + ';font-size:12px;line-height:1.5;margin:2px 0;color:#475569;">' +
+        return '<div style="font-size:12px;line-height:1.5;margin:2px 0;color:#475569;">' +
           '<span style="color:#64748b;">' + htmlEsc(label) + '：</span><b style="color:#1e293b;">' + hText(val) + '</b></div>';
       }
 
@@ -684,10 +685,10 @@
       }
 
       var card = [];
-      card.push('<div style="font-family:' + FONT + ';font-size:13px;line-height:1.5;text-align:left;color:#1e293b;padding:2px 4px 6px;">');
+      card.push('<div style="font-family:' + FONT + ';font-size:13px;line-height:1.48;text-align:left;color:#1e293b;padding:2px 4px 6px;">');
 
       // 0. Header: Node meta + IP & Trust Score + Geo/ISP/ASN
-      card.push('<div style="font-size:12px;color:#64748b;margin:0 0 2px;">' + hText(node) + ' · ' + (isV6 ? 'IPv6' : 'IPv4') + ' · v1.2.1</div>');
+      card.push('<div style="font-size:12px;color:#64748b;margin:0 0 2px;">' + hText(node) + ' · ' + (isV6 ? 'IPv6' : 'IPv4') + ' · v1.2.2</div>');
 
       var scoreTagHtml = '';
       if (trustScore !== null) {
@@ -720,10 +721,9 @@
       // 1. Block 1: 基础画像
       card.push(DIVIDER);
       card.push(secTitle('基础画像'));
-      var profileRows = [];
       var opSuffix = (opType && opType !== '未知' && opType.toLowerCase() !== ipTag.toLowerCase())
         ? ' <span style="color:#64748b;">(' + htmlEsc(opType) + ')</span>' : '';
-      profileRows.push(trRow('类型属性', '<b style="color:' + nativeColor + ';">' + htmlEsc(nativeLabel) + '</b> · <b style="color:' + ipTagColor + ';">' + htmlEsc(ipTag) + '</b>' + opSuffix));
+      card.push(row('类型属性', '<b style="color:' + nativeColor + ';">' + htmlEsc(nativeLabel) + '</b> · <b style="color:' + ipTagColor + ';">' + htmlEsc(ipTag) + '</b>' + opSuffix));
 
       if (humanPct !== null) {
         var hBlocks = Math.round(humanPct / 10);
@@ -736,25 +736,23 @@
           '</span>';
         var pctHtml = ' <span style="font-size:12px;color:#334155;">人 <b style="color:#15803d;">' + humanPct.toFixed(1) + '%</b> / 机 <b style="color:#b91c1c;">' + botPct.toFixed(1) + '%</b>' +
           (humanIsEst ? ' <span style="color:#94a3b8;">(估)</span>' : '') + '</span>';
-        profileRows.push(trRow('人机流量', barHtml + pctHtml));
+        card.push(row('人机流量', barHtml + pctHtml));
       }
-      card.push(makeTable(profileRows));
 
       // 2. Block 2: 风险排查 (split into 3 crystal-clear rows: Proxy / Abuse 0-100 / DNSBL)
       card.push(DIVIDER);
       card.push(secTitle('风险排查'));
-      var riskRows = [];
 
       var proxyTriggered = [];
       if (fProxy === true) proxyTriggered.push('代理');
       if (fVpn === true) proxyTriggered.push('VPN');
       if (fTor === true) proxyTriggered.push('Tor');
       if (proxyTriggered.length) {
-        riskRows.push(trRow('代理检测', '<b style="color:#b91c1c;">命中 ' + htmlEsc(proxyTriggered.join(' / ')) + '</b>'));
+        card.push(row('代理检测', '<b style="color:#b91c1c;">命中 ' + htmlEsc(proxyTriggered.join(' / ')) + '</b>'));
       } else if (fProxy === false || fVpn === false || fTor === false) {
-        riskRows.push(trRow('代理检测', '<b style="color:#15803d;">未检出</b> <span style="font-size:12px;color:#64748b;">(非代理/VPN/Tor)</span>'));
+        card.push(row('代理检测', '<b style="color:#15803d;">未检出</b> <span style="font-size:12px;color:#64748b;">(非代理/VPN/Tor)</span>'));
       } else {
-        riskRows.push(trRow('代理检测', '<span style="color:#64748b;">未知</span>'));
+        card.push(row('代理检测', '<span style="color:#64748b;">未知</span>'));
       }
 
       var ncIntel = (nc && nc.intelligence) || {};
@@ -765,9 +763,9 @@
       var hpNum = Number(hpRaw);
       var repWarn = (Number.isFinite(hpNum) && hpNum > 0) ? ' · <b style="color:#b91c1c;">威胁库命中</b>' : '';
       if (abuseRisk) {
-        riskRows.push(trRow('历史滥用', '<b style="color:' + abuseRisk.color + ';">风险 ' + abuseRisk.score + '/100（' + htmlEsc(abuseRisk.label) + '）</b>' + repWarn));
+        card.push(row('历史滥用', '<b style="color:' + abuseRisk.color + ';">风险 ' + abuseRisk.score + '/100（' + htmlEsc(abuseRisk.label) + '）</b>' + repWarn));
       } else if (repWarn) {
-        riskRows.push(trRow('历史滥用', '<b style="color:#b91c1c;">威胁库命中</b>'));
+        card.push(row('历史滥用', '<b style="color:#b91c1c;">威胁库命中</b>'));
       }
 
       var pblNotes = [];
@@ -785,46 +783,43 @@
         var realCount = dnsblResults.length ? realHits.length : Number(dnsbl.listed || 0);
         if (realCount === 0) {
           var pblHint = pblNotes.length ? ' <span style="font-size:12px;color:#64748b;">(含家宽 PBL)</span>' : '';
-          riskRows.push(trRow('黑名单库', '<b style="color:#15803d;">0/' + dnsbl.checked + ' 未命中</b>' + pblHint));
+          card.push(row('黑名单库', '<b style="color:#15803d;">0/' + dnsbl.checked + ' 未命中</b>' + pblHint));
         } else {
           var hitEngines = realHits.map(function (x) { return x.engine; }).slice(0, 2).join('、');
-          riskRows.push(trRow('黑名单库', '<b style="color:#b91c1c;">命中 ' + realCount + '/' + dnsbl.checked + '</b>' +
+          card.push(row('黑名单库', '<b style="color:#b91c1c;">命中 ' + realCount + '/' + dnsbl.checked + '</b>' +
             (hitEngines ? ' <span style="font-size:12px;color:#b91c1c;">(' + htmlEsc(hitEngines) + ')</span>' : '')));
         }
       }
-      card.push(makeTable(riskRows));
 
-      // 3. Block 3: 场景适用（满分 10 分）— pixel-perfect left alignment via table
+      // 3. Block 3: 场景适用（满分 10 分）— calibrated PingFang SC nbsp spacing matching 4-CJK + 1em
       if (scenes) {
         card.push(DIVIDER);
         card.push(secTitle('场景适用（满分 10 分）'));
         function fmtScene(sObj) {
           return '<b style="color:' + sObj.color + ';">' + sObj.score + '/10 ' + htmlEsc(sObj.verdict) + '</b>';
         }
-        card.push(makeTable([
-          trRow('TikTok', fmtScene(scenes.tiktok)),
-          trRow('社媒运营', fmtScene(scenes.social)),
-          trRow('AI 应用', fmtScene(scenes.ai))
-        ]));
+        card.push(rawRow('TikTok　&nbsp;&nbsp;&nbsp;', fmtScene(scenes.tiktok)));
+        card.push(row('社媒运营', fmtScene(scenes.social)));
+        card.push(rawRow('AI&nbsp;应用　&nbsp;&nbsp;&nbsp;', fmtScene(scenes.ai)));
       }
 
       // 4. Block 4: 链路与地理 (Local exit + Node entry + Coordinates + Cross-check + CIDR/RPKI)
-      var chainRows = [];
+      var chainLines = [];
       var localExit = (outcomes.local_exit && outcomes.local_exit.ok && outcomes.local_exit.data) ? outcomes.local_exit.data : null;
       if (localExit && localExit.ip) {
         var localTail = [localExit.place, localExit.isp].filter(Boolean).join(' · ');
-        chainRows.push(trRow('本地出口', '<b style="color:#1e293b;">' + htmlEsc(localExit.ip) + '</b>' +
-          (localTail ? ' · ' + htmlEsc(localTail) : ''), 12, '#475569'));
+        chainLines.push(metaRow('本地出口', '<b style="color:#1e293b;">' + htmlEsc(localExit.ip) + '</b>' +
+          (localTail ? ' · ' + htmlEsc(localTail) : '')));
       }
 
       var nodeEntry = (outcomes.node_entry && outcomes.node_entry.ok && outcomes.node_entry.data) ? outcomes.node_entry.data : null;
       if (nodeEntry && nodeEntry.ip) {
         if (nodeEntry.sameAsLanding) {
-          chainRows.push(trRow('节点入口', '<b style="color:#1e293b;">' + htmlEsc(nodeEntry.ip) + '</b> · 同落地 IP', 12, '#475569'));
+          chainLines.push(metaRow('节点入口', '<b style="color:#1e293b;">' + htmlEsc(nodeEntry.ip) + '</b> · 同落地 IP'));
         } else {
           var entryTail = [nodeEntry.place, (nodeEntry.isp && nodeEntry.isp !== '未知') ? nodeEntry.isp : ''].filter(Boolean).join(' · ');
-          chainRows.push(trRow('节点入口', '<b style="color:#1e293b;">' + htmlEsc(nodeEntry.ip) + '</b>' +
-            (entryTail ? ' · ' + htmlEsc(entryTail) : ''), 12, '#475569'));
+          chainLines.push(metaRow('节点入口', '<b style="color:#1e293b;">' + htmlEsc(nodeEntry.ip) + '</b>' +
+            (entryTail ? ' · ' + htmlEsc(entryTail) : '')));
         }
       }
 
@@ -832,7 +827,7 @@
       if (coords) {
         var lonLabel = (coords.lon >= 0 ? '东经 ' : '西经 ') + Math.abs(coords.lon).toFixed(4);
         var latLabel = (coords.lat >= 0 ? '北纬 ' : '南纬 ') + Math.abs(coords.lat).toFixed(4);
-        chainRows.push(trRow('地理坐标', '<b style="color:#1e293b;">' + htmlEsc(lonLabel) + '</b> · <b style="color:#1e293b;">' + htmlEsc(latLabel) + '</b>', 12, '#475569'));
+        chainLines.push(metaRow('地理坐标', '<b style="color:#1e293b;">' + htmlEsc(lonLabel) + '</b> · <b style="color:#1e293b;">' + htmlEsc(latLabel) + '</b>'));
       }
 
       var crossParts = [];
@@ -846,7 +841,7 @@
       if (scamScore !== null) crossParts.push('Scamalytics <b style="color:#1e293b;">' + scamScore + '/100</b>');
       if (ipqsScore !== null) crossParts.push('IPQS <b style="color:#1e293b;">' + ipqsScore + '/100</b>');
       if (crossParts.length) {
-        chainRows.push(trRow('多源交叉', crossParts.join(' · '), 12, '#475569'));
+        chainLines.push(metaRow('多源交叉', crossParts.join(' · ')));
       }
 
       var hasCidr = !!(cidr && cidr !== '未知');
@@ -856,13 +851,13 @@
           : rpki === 'invalid'
             ? ' · <b style="color:#b91c1c;">RPKI 无效</b>'
             : '';
-        chainRows.push(trRow('归属网段', htmlEsc(cidr) + rpkiSuffix, 12, '#475569'));
+        chainLines.push(metaRow('归属网段', htmlEsc(cidr) + rpkiSuffix));
       }
 
-      if (chainRows.length) {
+      if (chainLines.length) {
         card.push(DIVIDER);
         card.push(secTitle('链路与地理'));
-        card.push(makeTable(chainRows));
+        chainLines.forEach(function (line) { card.push(line); });
       }
 
       // 5. Block 5: 技术详情 (opt-in via show_details)
