@@ -1,23 +1,18 @@
 #!name = 节点IP风险检测@kiki
-#!desc=v0.7.0 恢复经典节点 IP 风险报告：出口 IP、英文城市、ASN、运营商、proxycheck 风险分、设备估算、IPPure 与三行参考星级；移除 Net.Coffee 评分及所有网页跳转/切换策略入口。
-#!author=kiki0-zz
-#!tag=工具,IP检测
-#!system=iOS
-#!loon_version=3.5.1(983)
-#!date=2026-11-14
-#!homepage=https://github.com/kiki0-zz/QX_rules
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/120px/Prevent_DNS_Leaks.png
+#!desc = v1.0.0 接入 Net.Coffee 深度 IP 评分：可信分、原生/广播、机房/家宽、近 28 天人机流量、TikTok/社媒/AI 10 分制评估、12 家黑名单与 ASN 归属，保留 proxycheck/IPPure 交叉参考。
+#!author = kiki0-zz
+#!tag = 工具,IP检测
+#!system = iOS
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-27
+#!homepage = https://github.com/kiki0-zz/QX_rules
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/120px/Prevent_DNS_Leaks.png
 
-# Kiki 的节点风险检测工具 v0.7。安装后在 Loon「节点」页面长按某个节点使用。
+# Kiki 的节点风险检测工具 v1.0.0。安装后在 Loon「节点」页面长按某个节点使用。
 # 只在用户手动触发时请求，不后台检测、不修改分流、不启用 MITM。
-# 默认使用适合 Loon 系统结果窗口的简短 HTML 速览。技术详情可在本机插件参数中开启。
-# 注意：Loon 当前结果窗口对 CSS 卡片和 <details> 折叠支持有限，因此不再依赖这些元素。
-# 双栈地址分别显示；东京特别区统一显示为 Tokyo（保留英文地名）。
-# 共享规模仅使用 proxycheck.io device_estimate 的设备估算（不是 Ping0 共享人数）；返回 0 不视为无人共享。
-# 独立使用官方 IPPure API（若其报告的出口 IP 与目标不一致，不采用风险分）。
-# 不填写密钥也能使用 proxycheck.io + ipapi.is 基础查询。
-# ipapi.is 匿名：每日 30 次 / 来源 IP，只有基础字段；注册免费账户可提高限额。
-# proxycheck.io 匿名：每日 100 次 / 来源 IP。
+# 主数据源：Net.Coffee（可信评分 0-100、原生/广播 IP、机房/家宽标记、近 28 天人机流量比例、TikTok/社媒运营/AI应用 10 分制场景评估、12 家 DNSBL 黑名单与 ASN 归属）。
+# 独立交叉参考与兜底：proxycheck.io（风险分 + 设备估算）、IPPure、ipwho.is；Net.Coffee 不可用时自动平滑回退。
+# 双栈地址分别显示；东京特别区统一显示为 Tokyo。
 # 可选 API Key 只填写到本机插件设置里，不要写进公开仓库、截图或分享的配置。
 # 注意：导出或分享含 API Key 的本地配置也可能泄露密钥。
 
