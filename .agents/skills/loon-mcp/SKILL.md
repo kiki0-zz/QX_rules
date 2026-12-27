@@ -28,6 +28,9 @@ python3 scripts/loon_mcp.py schema loon_rule_validate
 
 # 3. Call a tool with JSON arguments (host is required; resolve=true handles needs_dns)
 python3 scripts/loon_mcp.py call loon_rule_match '{"host":"example.com","url":"https://example.com","protocol":"https","port":443,"resolve":true}'
+
+# 4. Batch multiple tool calls over one Keep-Alive HTTPS connection
+python3 scripts/loon_mcp.py batch '[{"name":"loon_status"},{"name":"loon_mitm_status"}]'
 ```
 
 ## Tool Groups Overview
