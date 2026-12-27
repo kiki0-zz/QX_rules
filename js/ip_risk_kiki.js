@@ -1,11 +1,12 @@
 /**
- * 节点风险检测 v1.2.3
+ * 节点风险检测 v1.2.4
  * Loon Generic script; runs ONLY when launched from a node/strategy menu.
- * Optimized for low latency: racing exit probes, t=0 parallel direct queries, lazy ipwho fallback,
- * tighter timeouts, and a soft grace window once primary Net.Coffee data settles.
+ * Routing architecture: only source-IP-sensitive calls (exit probes & IPPure) traverse the target node;
+ * IP/ASN-parameterized risk APIs use Loon default routing (with DIRECT hedge/fallback) so slow nodes
+ * never choke or time out risk checks.
  * Primary source: Net.Coffee (trust score, native/broadcast, IDC/ISP, Radar human/bot ratio,
- * 0-100 abuse risk score, 10-point TikTok/Social/AI scene assessment, 12-engine DNSBL).
- * Chain & Geo: Local direct exit, node entry IP resolution/geo, landing coordinates & RPKI.
+ * 0-100 abuse risk score, 10-point TikTok/Social/AI scene assessment, 12-engine DNSBL for IPv4).
+ * Chain & Geo: Local direct exit, node entry IP resolution/geo (DIRECT ipwho.is), landing coordinates & RPKI.
  * Independent cross-check & fallback: proxycheck.io, IPPure, ipwho.is, optional ipapi.is / Scamalytics / IPQS.
  * Maintainer: https://github.com/kiki0-zz/QX_rules
  */
@@ -32,10 +33,8 @@
   }
   function request(method, url, timeout, headers, body, nodeOverride) {
     return new Promise(function (resolve, reject) {
-      var targetNode = nodeOverride !== undefined ? nodeOverride : node;
       var options = {
         url: url,
-        node: targetNode,
         timeout: timeout,
         insecure: false,
         headers: headers || {
@@ -43,6 +42,10 @@
           'User-Agent': SAFARI_UA
         }
       };
+      // Pass null to omit options.node and use Loon's normal rule routing (e.g. fast main proxy)
+      if (nodeOverride !== null) {
+        options.node = nodeOverride !== undefined ? nodeOverride : node;
+      }
       if (body !== undefined) options.body = body;
       try {
         $httpClient[method](options, function (error, response, text) {
@@ -61,6 +64,50 @@
   function getJSON(url, timeout, headers, nodeOverride) {
     return request('get', url, timeout, headers, undefined, nodeOverride).then(function (text) {
       try { return JSON.parse(String(text)); } catch (_) { throw new Error('非 JSON 响应'); }
+    });
+  }
+  function getJSONHedged(url, timeout, headers, hedgeDelayMs) {
+    return new Promise(function (resolve, reject) {
+      var settled = false;
+      var backupStarted = false;
+      var failedCount = 0;
+      var lastErr = null;
+      var hedgeTimer = null;
+
+      function onOk(val) {
+        if (settled) return;
+        settled = true;
+        if (hedgeTimer) { clearTimeout(hedgeTimer); hedgeTimer = null; }
+        resolve(val);
+      }
+      function onFail(err) {
+        lastErr = err;
+        failedCount++;
+        if (settled) return;
+        if (!backupStarted) {
+          startBackup();
+        } else if (failedCount >= 2) {
+          settled = true;
+          if (hedgeTimer) { clearTimeout(hedgeTimer); hedgeTimer = null; }
+          reject(lastErr);
+        }
+      }
+      function startBackup() {
+        if (backupStarted || settled) return;
+        backupStarted = true;
+        if (hedgeTimer) { clearTimeout(hedgeTimer); hedgeTimer = null; }
+        getJSON(url, Math.min(timeout, 4500), headers, 'DIRECT').then(onOk, onFail);
+      }
+
+      if (hedgeDelayMs > 0) {
+        hedgeTimer = setTimeout(startBackup, hedgeDelayMs);
+      }
+      getJSON(url, timeout, headers, null).then(onOk, onFail);
+    });
+  }
+  function reqDefaultWithDirectFallback(method, url, timeout, headers, body) {
+    return request(method, url, timeout, headers, body, null).catch(function () {
+      return request(method, url, Math.min(timeout, 4500), headers, body, 'DIRECT');
     });
   }
   function txt(v, fallback) {
@@ -135,30 +182,33 @@
 
   function exitIP() {
     var primary = [
-      { name: 'Cloudflare Trace', url: 'https://www.cloudflare.com/cdn-cgi/trace', kind: 'trace' },
-      { name: 'ipinfo.io', url: 'https://ipinfo.io/json', kind: 'json' },
-      { name: 'ipify IPv4', url: 'https://api4.ipify.org?format=json', kind: 'json' },
-      { name: 'ip.sb', url: 'https://api.ip.sb/ip', kind: 'text' }
+      { name: 'ident.me', url: 'https://v4.ident.me/' },
+      { name: 'ipify IPv4', url: 'https://api4.ipify.org/' },
+      { name: 'icanhazip IPv4', url: 'https://ipv4.icanhazip.com/' },
+      { name: 'Cloudflare Trace', url: 'https://www.cloudflare.com/cdn-cgi/trace' }
     ];
     var backup = [
-      { name: 'ident.me', url: 'https://v4.ident.me/', kind: 'text' },
-      { name: 'ipify', url: 'https://api64.ipify.org?format=json', kind: 'json' }
+      { name: 'ipinfo.io', url: 'https://ipinfo.io/json' },
+      { name: 'ip.sb', url: 'https://api.ip.sb/ip' }
     ];
     var problems = [];
     var goodCount = 0;
     var resolvedObj = null;
 
-    function parseProbeIP(p, raw) {
-      if (p.kind === 'trace') {
-        var m = raw.match(/(?:^|\n)ip=([^\r\n]+)/);
-        return m ? m[1].trim() : '';
+    function parseProbeIP(raw) {
+      var s = String(raw || '').trim();
+      if (!s) return '';
+      if (validIP(s)) return s;
+      if (s.charAt(0) === '{') {
+        try {
+          var obj = JSON.parse(s);
+          var cand = String((obj && (obj.ip || obj.query)) || '').trim();
+          if (validIP(cand)) return cand;
+        } catch (_) {}
       }
-      if (p.kind === 'json') {
-        var obj;
-        try { obj = JSON.parse(raw); } catch (_) { throw new Error('非 JSON 响应'); }
-        return String((obj && (obj.ip || obj.query)) || '').trim();
-      }
-      return String(raw || '').trim();
+      var m = s.match(/(?:^|\n)ip=([^\r\n]+)/);
+      if (m && validIP(m[1].trim())) return m[1].trim();
+      return '';
     }
 
     function raceGroup(probes, timeoutMs) {
@@ -185,7 +235,7 @@
 
         probes.forEach(function (p) {
           request('get', p.url, timeoutMs).then(function (raw) {
-            var ip = parseProbeIP(p, raw);
+            var ip = parseProbeIP(raw);
             if (!validIP(ip)) throw new Error('未返回有效 IP');
             goodCount++;
             var rec = { name: p.name, ip: ip };
@@ -197,7 +247,7 @@
                 resolvedObj.ipv6 = ip;
               }
               if (!settled && !v6Timer) {
-                v6Timer = setTimeout(function () { finishWith(ipv6Rec); }, 400);
+                v6Timer = setTimeout(function () { finishWith(ipv6Rec); }, 2500);
               }
             }
           }).catch(function (e) {
@@ -213,8 +263,8 @@
       });
     }
 
-    return raceGroup(primary, 3500).catch(function () {
-      return raceGroup(backup, 3500);
+    return raceGroup(primary, 5000).catch(function () {
+      return raceGroup(backup, 4500);
     });
   }
 
@@ -408,18 +458,31 @@
     var resolveP = validIP(host) ? Promise.resolve(host) : resolveHostDoH(host);
     return resolveP.then(function (entryIP) {
       if (!entryIP || !validIP(entryIP)) return null;
-      return getJSON('https://api.ip.sb/geoip/' + encodeURIComponent(entryIP), 3500, null, 'DIRECT')
+      return getJSON('https://ipwho.is/' + encodeURIComponent(entryIP), 3500, null, 'DIRECT')
         .then(function (r) {
-          if (!r || !r.ip) throw new Error('ip.sb entry empty');
+          if (!r || r.success === false || !r.ip) throw new Error('ipwho entry empty');
           var cc = String(r.country_code || '').toUpperCase();
           var zh = ccNameZh(cc, r.country);
           var city = cityLevelEnglish(r.country, r.city);
           var place = (city && city !== '未知' && city !== zh && !(cc === 'HK' && city === 'Hong Kong') && !(cc === 'SG' && city === 'Singapore'))
             ? (zh + ' ' + city) : zh;
-          return { ip: entryIP, host: host, place: place, isp: String(r.isp || r.organization || '').trim() };
+          var conn = r.connection || {};
+          return { ip: entryIP, host: host, place: place, isp: String(conn.isp || conn.org || '').trim() };
         })
         .catch(function () {
-          return { ip: entryIP, host: host, place: '', isp: '' };
+          return getJSON('https://api.ip.sb/geoip/' + encodeURIComponent(entryIP), 3500, null, 'DIRECT')
+            .then(function (r) {
+              if (!r || !r.ip) throw new Error('ip.sb entry empty');
+              var cc = String(r.country_code || '').toUpperCase();
+              var zh = ccNameZh(cc, r.country);
+              var city = cityLevelEnglish(r.country, r.city);
+              var place = (city && city !== '未知' && city !== zh && !(cc === 'HK' && city === 'Hong Kong') && !(cc === 'SG' && city === 'Singapore'))
+                ? (zh + ' ' + city) : zh;
+              return { ip: entryIP, host: host, place: place, isp: String(r.isp || r.organization || '').trim() };
+            })
+            .catch(function () {
+              return { ip: entryIP, host: host, place: '', isp: '' };
+            });
         });
     });
   }
@@ -437,8 +500,9 @@
 
   function examine(discovery, earlyJobs) {
     var ip = discovery.ip;
+    var isTargetV6 = ip.indexOf(':') >= 0;
     var outcomes = {};
-    var tracked = ['netcoffee', 'nc_dnsbl', 'local_exit', 'node_entry', 'proxycheck', 'ippure'];
+    var tracked = ['netcoffee', 'local_exit', 'node_entry', 'proxycheck', 'ippure'];
     var ncHeaders = {
       Accept: 'application/json, text/plain, */*',
       'User-Agent': SAFARI_UA,
@@ -460,7 +524,7 @@
       if (pending === 0) {
         renderCard();
       } else if (coreDone && !graceTimer) {
-        var graceMs = (ncFailed && (!proxycheckDone || !proxycheckOk)) ? 2500 : 1800;
+        var graceMs = (ncFailed && (!proxycheckDone || !proxycheckOk)) ? 3500 : 2500;
         graceTimer = setTimeout(renderCard, graceMs);
       }
     }
@@ -494,25 +558,25 @@
       if (ipwhoStarted || rendered) return;
       ipwhoStarted = true;
       tracked.push('ipwho');
-      add('ipwho', getJSON('https://ipwho.is/' + encodeURIComponent(ip), timeoutMs || 3000));
+      add('ipwho', getJSONHedged('https://ipwho.is/' + encodeURIComponent(ip), timeoutMs || 4000, null, 2000));
     }
 
     // 0. Attach direct queries that already started at t=0ms
     attachEarly('local_exit', earlyJobs.local_exit);
     attachEarly('node_entry', earlyJobs.node_entry);
 
-    // 1. Primary source: Net.Coffee v2 lookup (5.5s) -> chained ASN Radar (3.0s)
+    // 1. Primary source via default routing + DIRECT hedge (not choked by target node)
     pending++;
-    var ncLookupPromise = getJSON('https://ip.net.coffee/api/ipv2/lookup/' + encodeURIComponent(ip), 5500, ncHeaders)
+    var ncLookupPromise = getJSONHedged('https://ip.net.coffee/api/ipv2/lookup/' + encodeURIComponent(ip), 8000, ncHeaders, 2500)
       .then(function (v) {
         outcomes.netcoffee = { ok: true, data: v };
         if (!v || !v.ip || !v.countryCode || !v.asn || !hasNcCoords(v)) {
           if (!v || !v.ip) ncFailed = true;
-          triggerIpwho(3000);
+          triggerIpwho(4000);
         }
         if (v && v.asn && !rendered) {
           tracked.push('nc_radar');
-          return getJSON('https://ip.net.coffee/api/ipv2/radar/' + encodeURIComponent(String(v.asn)), 3000, ncHeaders)
+          return getJSONHedged('https://ip.net.coffee/api/ipv2/radar/' + encodeURIComponent(String(v.asn)), 4000, ncHeaders, 2000)
             .then(function (rv) { outcomes.nc_radar = { ok: true, data: rv }; })
             .catch(function (e) { outcomes.nc_radar = { ok: false, error: errorText(e) }; });
         }
@@ -520,7 +584,7 @@
       .catch(function (e) {
         ncFailed = true;
         outcomes.netcoffee = { ok: false, error: errorText(e) };
-        triggerIpwho(3000);
+        triggerIpwho(4000);
       })
       .then(function () {
         coreDone = true;
@@ -529,15 +593,18 @@
       });
     void ncLookupPromise;
 
-    // 2. Parallel auxiliary sources with tightened timeouts
-    add('nc_dnsbl', getJSON('https://ip.net.coffee/api/ipv2/dnsbl/' + encodeURIComponent(ip), 4500, ncHeaders));
-    add('proxycheck', getJSON('https://proxycheck.io/v3/' + encodeURIComponent(ip), 4500));
-    add('ippure', getJSON('https://my.ippure.com/v1/info', 4500));
+    // 2. Parallel auxiliary sources: IP/ASN APIs use default routing (+DIRECT hedge); IPPure MUST stay on target node
+    if (!isTargetV6) {
+      tracked.push('nc_dnsbl');
+      add('nc_dnsbl', getJSONHedged('https://ip.net.coffee/api/ipv2/dnsbl/' + encodeURIComponent(ip), 5000, ncHeaders, 2500));
+    }
+    add('proxycheck', getJSONHedged('https://proxycheck.io/v3/' + encodeURIComponent(ip), 5500, null, 2500));
+    add('ippure', getJSON('https://my.ippure.com/v1/info', 5500));
 
     var apiKey = getConfig('ipapi_key');
     if (apiKey) {
       tracked.push('ipapi');
-      add('ipapi', request('post', 'https://api.ipapi.is/', 4500,
+      add('ipapi', reqDefaultWithDirectFallback('post', 'https://api.ipapi.is/', 5500,
         { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': SAFARI_UA },
         JSON.stringify({ q: ip, key: apiKey })).then(JSON.parse));
     }
@@ -547,20 +614,20 @@
     if (su && sk) {
       var sr = getConfig('scamalytics_region').toUpperCase() === 'US' ? 'api11' : 'api12';
       tracked.push('scamalytics');
-      add('scamalytics', getJSON('https://' + sr + '.scamalytics.com/v3/' + encodeURIComponent(su) +
-        '?key=' + encodeURIComponent(sk) + '&ip=' + encodeURIComponent(ip), 4500));
+      add('scamalytics', reqDefaultWithDirectFallback('get', 'https://' + sr + '.scamalytics.com/v3/' + encodeURIComponent(su) +
+        '?key=' + encodeURIComponent(sk) + '&ip=' + encodeURIComponent(ip), 5500).then(JSON.parse));
     }
 
     var ik = getConfig('ipqs_key');
     if (ik) {
       tracked.push('ipqs');
-      add('ipqs', getJSON('https://ipqualityscore.com/api/json/ip?ip=' + encodeURIComponent(ip) +
+      add('ipqs', reqDefaultWithDirectFallback('get', 'https://ipqualityscore.com/api/json/ip?ip=' + encodeURIComponent(ip) +
         '&strictness=0&allow_public_access_points=true&lighter_penalties=true&mobile=true',
-        4500, { 'IPQS-KEY': ik, Accept: 'application/json', 'User-Agent': SAFARI_UA }));
+        5500, { 'IPQS-KEY': ik, Accept: 'application/json', 'User-Agent': SAFARI_UA }).then(JSON.parse));
     }
 
-    // Hard ceiling so no single hanging API can stall the popup past ~6.5s
-    hardTimer = setTimeout(renderCard, 6500);
+    // Safety ceiling so no stalled dependency can hang forever while giving cold caches room to finish
+    hardTimer = setTimeout(renderCard, 10000);
 
     function renderCard() {
       if (rendered) return;
@@ -783,7 +850,7 @@
       card.push('<div style="font-family:' + FONT + ';font-size:13px;line-height:1.48;text-align:left;color:#1e293b;padding:2px 4px 6px;">');
 
       // 0. Header: Node meta + IP & Trust Score + Geo/ISP/ASN
-      card.push('<div style="font-size:12px;color:#64748b;margin:0 0 2px;">' + hText(node) + ' · ' + (isV6 ? 'IPv6' : 'IPv4') + ' · v1.2.3</div>');
+      card.push('<div style="font-size:12px;color:#64748b;margin:0 0 2px;">' + hText(node) + ' · ' + (isV6 ? 'IPv6' : 'IPv4') + ' · v1.2.4</div>');
 
       var scoreTagHtml = '';
       if (trustScore !== null) {
