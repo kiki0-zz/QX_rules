@@ -1,5 +1,5 @@
 /**
- * 节点 IP 风险检测（Kiki版）v1.1.1
+ * 节点 IP 风险检测（Kiki版）v1.2.0
  * Loon Generic script; runs ONLY when launched from a node/strategy menu.
  * Primary source: Net.Coffee (trust score, native/broadcast, IDC/ISP, Radar human/bot ratio,
  * 10-point TikTok/Social/AI scene assessment, 12-engine DNSBL).
@@ -92,7 +92,7 @@
 
   function ccFlag(cc) {
     var code = String(cc || '').trim().toUpperCase();
-    if (!/^[A-Z]{2}$/.test(code)) return '';
+    if (!/^[A-Z]{2}$/.test(code) || code === 'TW') return '';
     return String.fromCodePoint(0x1F1E6 + code.charCodeAt(0) - 65, 0x1F1E6 + code.charCodeAt(1) - 65);
   }
 
@@ -502,10 +502,14 @@
         return out;
       }
       function secTitle(title) {
-        return '<div style="font-size:12px;font-weight:700;color:#64748b;margin:0 0 3px;">' + htmlEsc(title) + '</div>';
+        return '<div style="font-size:12px;font-weight:700;color:#64748b;margin:0 0 3px;"><span style="color:#2563eb;">▎</span>' + htmlEsc(title) + '</div>';
       }
       function row(label, valHtml) {
         return '<div style="font-size:13px;line-height:1.55;margin:2px 0;color:#1e293b;">' +
+          '<span style="color:#64748b;">' + htmlEsc(label) + '　</span>' + valHtml + '</div>';
+      }
+      function metaRow(label, valHtml) {
+        return '<div style="font-size:12px;line-height:1.5;margin:1.5px 0;color:#475569;">' +
           '<span style="color:#64748b;">' + htmlEsc(label) + '　</span>' + valHtml + '</div>';
       }
       function detailRow(label, val) {
@@ -513,11 +517,51 @@
           '<span style="color:#64748b;">' + htmlEsc(label) + '：</span><b style="color:#1e293b;">' + hText(val) + '</b></div>';
       }
 
+      // Convert Net.Coffee / ipapi.is abuser_score (0..0.10+) into intuitive 0-100 risk score (lower = safer)
+      function calcAbuseRisk(rawNum, level, isAbuserFlag) {
+        var score = null;
+        if (Number.isFinite(rawNum) && rawNum >= 0) {
+          if (rawNum <= 0.01) {
+            score = Math.round((rawNum / 0.01) * 25);
+          } else if (rawNum <= 0.025) {
+            score = Math.round(25 + ((rawNum - 0.01) / 0.015) * 30);
+          } else if (rawNum <= 0.05) {
+            score = Math.round(55 + ((rawNum - 0.025) / 0.025) * 25);
+          } else {
+            score = Math.round(80 + Math.min(1, (rawNum - 0.05) / 0.05) * 20);
+          }
+          if (isAbuserFlag === true && score < 60) score = 60;
+        } else {
+          if (level === 'very_low' || level === 'verylow') score = 5;
+          else if (level === 'low') score = 15;
+          else if (level === 'elevated') score = 40;
+          else if (level === 'high') score = 75;
+          else if (level === 'very_high' || level === 'veryhigh') score = 92;
+          else if (isAbuserFlag === true) score = 75;
+        }
+        if (score === null) return null;
+        score = Math.max(0, Math.min(100, score));
+        if (score <= 25) return { score: score, label: '低', color: '#15803d' };
+        if (score <= 55) return { score: score, label: '偏高', color: '#b45309' };
+        if (score <= 80) return { score: score, label: '高', color: '#b91c1c' };
+        return { score: score, label: '极高', color: '#991b1b' };
+      }
+
+      function isSpamhausPblOnly(entry) {
+        if (!entry || !entry.listed) return false;
+        var eng = String(entry.engine || '').toLowerCase();
+        var zone = String(entry.zone || '').toLowerCase();
+        if (eng.indexOf('spamhaus') < 0 && zone.indexOf('spamhaus') < 0) return false;
+        var codes = Array.isArray(entry.codes) ? entry.codes.map(String) : [];
+        if (!codes.length) return false;
+        return codes.every(function (c) { return c === '127.0.0.10' || c === '127.0.0.11'; });
+      }
+
       var card = [];
       card.push('<div style="font-family:-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;text-align:left;color:#1e293b;padding:2px 4px 6px;">');
 
-      // 1. Header: Node meta + IP & Score + Geo/ISP/ASN
-      card.push('<div style="font-size:12px;color:#64748b;margin:0 0 2px;">' + hText(node) + ' · ' + (isV6 ? 'IPv6' : 'IPv4') + ' · Kiki v1.1.1</div>');
+      // 0. Header: Node meta + IP & Trust Score + Geo/ISP/ASN
+      card.push('<div style="font-size:12px;color:#64748b;margin:0 0 2px;">' + hText(node) + ' · ' + (isV6 ? 'IPv6' : 'IPv4') + ' · Kiki v1.2</div>');
 
       var scoreTagHtml = '';
       if (trustScore !== null) {
@@ -547,13 +591,13 @@
       }
       card.push('<div style="font-size:12.5px;color:#475569;margin:0;">' + htmlEsc(geoParts.join(' · ')) + '</div>');
 
-      // 2. Core Profile section
+      // 1. Block 1: 基础画像
       card.push(DIVIDER);
       card.push(secTitle('基础画像'));
 
       var opSuffix = (opType && opType !== '未知' && opType.toLowerCase() !== ipTag.toLowerCase())
         ? ' <span style="color:#64748b;">(' + htmlEsc(opType) + ')</span>' : '';
-      card.push(row('属性', '<b style="color:' + nativeColor + ';">' + htmlEsc(nativeLabel) + '</b> · <b style="color:' + ipTagColor + ';">' + htmlEsc(ipTag) + '</b>' + opSuffix));
+      card.push(row('类型属性', '<b style="color:' + nativeColor + ';">' + htmlEsc(nativeLabel) + '</b> · <b style="color:' + ipTagColor + ';">' + htmlEsc(ipTag) + '</b>' + opSuffix));
 
       if (humanPct !== null) {
         var hBlocks = Math.round(humanPct / 10);
@@ -566,85 +610,94 @@
           '</span>';
         var pctHtml = ' <span style="font-size:12px;color:#334155;">人 <b style="color:#15803d;">' + humanPct.toFixed(1) + '%</b> / 机 <b style="color:#b91c1c;">' + botPct.toFixed(1) + '%</b>' +
           (humanIsEst ? ' <span style="color:#94a3b8;">(估)</span>' : '') + '</span>';
-        card.push(row('人机', barHtml + pctHtml));
+        card.push(row('人机流量', barHtml + pctHtml));
       }
 
-      // Risk & DNSBL combined compact line (+ on-demand elevated/high abuser & threat hint)
+      // 2. Block 2: 风险排查 (split into 3 crystal-clear rows: Proxy / Abuse 0-100 / DNSBL)
+      card.push(DIVIDER);
+      card.push(secTitle('风险排查'));
+
+      var proxyTriggered = [];
+      if (fProxy === true) proxyTriggered.push('代理');
+      if (fVpn === true) proxyTriggered.push('VPN');
+      if (fTor === true) proxyTriggered.push('Tor');
+      if (proxyTriggered.length) {
+        card.push(row('代理检测', '<b style="color:#b91c1c;">命中 ' + htmlEsc(proxyTriggered.join(' / ')) + '</b>'));
+      } else if (fProxy === false || fVpn === false || fTor === false) {
+        card.push(row('代理检测', '<b style="color:#15803d;">未检出</b> <span style="font-size:12px;color:#64748b;">(非代理/VPN/Tor)</span>'));
+      } else {
+        card.push(row('代理检测', '<span style="color:#64748b;">未知</span>'));
+      }
+
       var ncIntel = (nc && nc.intelligence) || {};
       var abScoreNum = nc ? parseFloat(ncIntel.abuser_score_raw != null ? ncIntel.abuser_score_raw : nc.abuser_score) : NaN;
       var abLevel = String(ncIntel.abuser_level || '').toLowerCase();
-      var abuserWarnHtml = '';
-      if (fAbuser !== true && nc) {
-        if ((Number.isFinite(abScoreNum) && abScoreNum > 0.025) || abLevel === 'high' || abLevel === 'very_high' || abLevel === 'veryhigh') {
-          abuserWarnHtml = '<b style="color:#b91c1c;">滥用高危</b>';
-        } else if ((Number.isFinite(abScoreNum) && abScoreNum > 0.01) || abLevel === 'elevated') {
-          abuserWarnHtml = '<b style="color:#b45309;">滥用偏高</b>';
-        }
-      }
+      var abuseRisk = nc ? calcAbuseRisk(abScoreNum, abLevel, fAbuser) : null;
       var hpRaw = (ncIntel.rep_threat != null && ncIntel.rep_threat !== '') ? ncIntel.rep_threat : ncIntel.httpbl_threat;
       var hpNum = Number(hpRaw);
-      var repWarnHtml = (Number.isFinite(hpNum) && hpNum > 0) ? '<b style="color:#b91c1c;">威胁库命中</b>' : '';
-      var hasExtraWarn = !!(abuserWarnHtml || repWarnHtml);
+      var repWarn = (Number.isFinite(hpNum) && hpNum > 0) ? ' · <b style="color:#b91c1c;">威胁库命中</b>' : '';
+      if (abuseRisk) {
+        card.push(row('历史滥用', '<b style="color:' + abuseRisk.color + ';">风险 ' + abuseRisk.score + '/100（' + htmlEsc(abuseRisk.label) + '）</b>' + repWarn));
+      } else if (repWarn) {
+        card.push(row('历史滥用', '<b style="color:#b91c1c;">威胁库命中</b>'));
+      }
 
-      var riskParts = [];
+      var pblNotes = [];
       if (dnsbl && typeof dnsbl.checked === 'number' && dnsbl.checked > 0) {
-        var listedCount = Number(dnsbl.listed || 0);
-        if (listedCount === 0) {
-          riskParts.push('<b style="color:#15803d;">' + dnsbl.checked + '/' + dnsbl.checked + (hasExtraWarn ? ' 纯净' : ' 黑名单纯净') + '</b>');
+        var dnsblResults = Array.isArray(dnsbl.results) ? dnsbl.results : [];
+        var realHits = [];
+        dnsblResults.forEach(function (x) {
+          if (!x || !x.listed) return;
+          if (isSpamhausPblOnly(x)) {
+            pblNotes.push(x.engine + ' (' + (x.codes || []).join(',') + ')');
+          } else {
+            realHits.push(x);
+          }
+        });
+        var realCount = dnsblResults.length ? realHits.length : Number(dnsbl.listed || 0);
+        if (realCount === 0) {
+          var pblHint = pblNotes.length ? ' <span style="font-size:12px;color:#64748b;">(含家宽 PBL)</span>' : '';
+          card.push(row('黑名单库', '<b style="color:#15803d;">0/' + dnsbl.checked + ' 未命中</b>' + pblHint));
         } else {
-          var hits = (dnsbl.results || []).filter(function (x) { return x && x.listed; }).map(function (x) { return x.engine; }).slice(0, 2).join('、');
-          riskParts.push('<b style="color:#b91c1c;">黑名单命中 ' + listedCount + '/' + dnsbl.checked + '</b>' +
-            (hits ? ' <span style="font-size:12px;color:#b91c1c;">(' + htmlEsc(hits) + ')</span>' : ''));
+          var hitEngines = realHits.map(function (x) { return x.engine; }).slice(0, 2).join('、');
+          card.push(row('黑名单库', '<b style="color:#b91c1c;">命中 ' + realCount + '/' + dnsbl.checked + '</b>' +
+            (hitEngines ? ' <span style="font-size:12px;color:#b91c1c;">(' + htmlEsc(hitEngines) + ')</span>' : '')));
         }
       }
-      if (abuserWarnHtml) riskParts.push(abuserWarnHtml);
-      if (repWarnHtml) riskParts.push(repWarnHtml);
-      var triggered = [];
-      if (fProxy === true) triggered.push('代理');
-      if (fVpn === true) triggered.push('VPN');
-      if (fTor === true) triggered.push('Tor');
-      if (fAbuser === true) triggered.push('滥用');
-      if (triggered.length) {
-        riskParts.push('<b style="color:#b91c1c;">命中 ' + htmlEsc(triggered.join('/')) + '</b>');
-      } else if (fProxy === false || fVpn === false || fTor === false) {
-        riskParts.push('<span style="color:#64748b;">' + (hasExtraWarn ? '无代理/VPN' : '代理/VPN/Tor 否') + '</span>');
-      }
-      if (riskParts.length) {
-        card.push(row('风控', riskParts.join(' · ')));
-      }
 
-      // 3. Scene assessment (0-10)
+      // 3. Block 3: 场景适用（满分 10 分）
       if (scenes) {
         card.push(DIVIDER);
-        card.push(secTitle('场景评估（满分 10 分）'));
+        card.push(secTitle('场景适用（满分 10 分）'));
         function fmtScene(sObj) {
           return '<b style="color:' + sObj.color + ';">' + sObj.score + '/10 ' + htmlEsc(sObj.verdict) + '</b>';
         }
         card.push('<div style="font-size:13px;line-height:1.55;margin:2px 0;color:#1e293b;">' +
-          '<span style="color:#475569;">TikTok </span>' + fmtScene(scenes.tiktok) +
-          '<span style="color:#94a3b8;"> · </span>' +
-          '<span style="color:#475569;">社媒 </span>' + fmtScene(scenes.social) + '</div>');
+          '<span style="color:#64748b;">TikTok　　</span>' + fmtScene(scenes.tiktok) + '</div>');
         card.push('<div style="font-size:13px;line-height:1.55;margin:2px 0;color:#1e293b;">' +
-          '<span style="color:#475569;">AI 应用 </span>' + fmtScene(scenes.ai) + '</div>');
+          '<span style="color:#64748b;">社媒运营　</span>' + fmtScene(scenes.social) + '</div>');
+        card.push('<div style="font-size:13px;line-height:1.55;margin:2px 0;color:#1e293b;">' +
+          '<span style="color:#64748b;">AI 应用　 </span>' + fmtScene(scenes.ai) + '</div>');
       }
 
-      // 4. Footer: Aligned Cross-check (non-empty sources only) + CIDR
+      // 4. Block 4: 交叉与网段
       var crossParts = [];
       if (pcRisk !== null) {
         var devNote = (devicesIp !== null && devicesIp > 0) ? (' (' + devicesIp + '台)') : '';
-        crossParts.push('proxycheck <b style="color:#334155;">' + pcRisk + '/100</b>' + htmlEsc(devNote));
+        crossParts.push('proxycheck <b style="color:#1e293b;">' + pcRisk + '/100</b>' + htmlEsc(devNote));
       }
       if (pureUsable && pureScore !== null) {
-        crossParts.push('IPPure <b style="color:#334155;">' + pureScore + '%</b>' + (pureVerifiedV6 ? '(v6)' : ''));
+        crossParts.push('IPPure <b style="color:#1e293b;">' + pureScore + '%</b>' + (pureVerifiedV6 ? '(v6)' : ''));
       }
-      if (scamScore !== null) crossParts.push('Scamalytics <b style="color:#334155;">' + scamScore + '/100</b>');
-      if (ipqsScore !== null) crossParts.push('IPQS <b style="color:#334155;">' + ipqsScore + '/100</b>');
+      if (scamScore !== null) crossParts.push('Scamalytics <b style="color:#1e293b;">' + scamScore + '/100</b>');
+      if (ipqsScore !== null) crossParts.push('IPQS <b style="color:#1e293b;">' + ipqsScore + '/100</b>');
 
       var hasCidr = !!(cidr && cidr !== '未知');
       if (crossParts.length || hasCidr) {
         card.push(DIVIDER);
+        card.push(secTitle('交叉与网段'));
         if (crossParts.length) {
-          card.push('<div style="font-size:12px;line-height:1.5;margin:1px 0;color:#64748b;">交叉　' + crossParts.join(' · ') + '</div>');
+          card.push(metaRow('多源交叉', crossParts.join(' · ')));
         }
         if (hasCidr) {
           var rpkiSuffix = rpki === 'valid'
@@ -652,11 +705,11 @@
             : rpki === 'invalid'
               ? ' · <b style="color:#b91c1c;">RPKI 无效</b>'
               : '';
-          card.push('<div style="font-size:12px;line-height:1.5;margin:1px 0;color:#64748b;">网段　' + htmlEsc(cidr) + rpkiSuffix + '</div>');
+          card.push(metaRow('归属网段', htmlEsc(cidr) + rpkiSuffix));
         }
       }
 
-      // 5. Technical details (opt-in via show_details)
+      // 5. Block 5: 技术详情 (opt-in via show_details)
       if (showDetails) {
         card.push(DIVIDER);
         card.push(secTitle('技术详情'));
@@ -666,6 +719,7 @@
         card.push(detailRow('出口来源', discovery.source));
         if (discovery.ipv6) card.push(detailRow('附加 IPv6', discovery.ipv6));
         if (nc && nc.abuser_score) card.push(detailRow('滥用原始分', nc.abuser_score));
+        if (pblNotes.length) card.push(detailRow('家宽 PBL 策略', pblNotes.join('、')));
         if (nc && typeof nc.reddit_blocked === 'boolean') card.push(detailRow('Reddit 屏蔽', nc.reddit_blocked ? '是' : '否'));
         if (devicesSubnet !== null) card.push(detailRow('网段设备估算', devicesSubnet === 0 ? '返回 0（无可靠估算）' : devicesSubnet + ' 台'));
         if (discovery.warning) card.push(detailRow('IP 探针提示', discovery.warning));

@@ -1,5 +1,5 @@
 #!name = 节点IP风险检测@kiki
-#!desc = v1.1.1 风控行按需高亮「滥用偏高/高危」并优化底部交叉与网段对齐排版；接入 Net.Coffee 深度评分、原生/机房、近 28 天人机流量、12 家黑名单与多源交叉参考。
+#!desc = v1.2.0 升级为四板块单屏布局（基础画像 / 风险排查 / 场景适用 / 交叉与网段），历史滥用换算为 0-100 风险评分，智能过滤家宽 Spamhaus PBL 误报并修复国行旗帜乱码。
 #!author = kiki0-zz
 #!tag = 工具,IP检测
 #!system = iOS
@@ -8,11 +8,11 @@
 #!homepage = https://github.com/kiki0-zz/QX_rules
 #!icon = https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/120px/Prevent_DNS_Leaks.png
 
-# Kiki 的节点风险检测工具 v1.1.1。安装后在 Loon「节点」页面长按某个节点使用。
+# Kiki 的节点风险检测工具 v1.2.0。安装后在 Loon「节点」页面长按某个节点使用。
 # 只在用户手动触发时请求，不后台检测、不修改分流、不启用 MITM。
-# 主数据源：Net.Coffee（可信评分 0-100、原生/广播 IP、机房/家宽标记、近 28 天人机流量比例、TikTok/社媒运营/AI应用 10 分制场景评估、12 家 DNSBL 黑名单与 ASN 归属）。
+# 主数据源：Net.Coffee（可信评分 0-100、原生/广播 IP、机房/家宽标记、近 28 天人机流量比例、历史滥用风险评分、TikTok/社媒运营/AI应用 10 分制场景评估、12 家 DNSBL 黑名单与 ASN 归属）。
 # 独立交叉参考与兜底：proxycheck.io（风险分 + 设备估算）、IPPure、ipwho.is；Net.Coffee 不可用时自动平滑回退。
-# 针对 Loon 原生 NSAttributedString 渲染优化：单屏分段排版、字符人机进度条、按需提示滥用指数与自动隐藏空交叉源。
+# 针对 Loon 原生 NSAttributedString 优化：四板块清晰分区、字符人机进度条、自动识别家宽 Spamhaus PBL 策略（127.0.0.10/11）、自动隐藏空交叉源。
 # 可选 API Key 只填写到本机插件设置里，不要写进公开仓库、截图或分享的配置。
 # 注意：导出或分享含 API Key 的本地配置也可能泄露密钥。
 
