@@ -1,9 +1,9 @@
 # NAME: TikTok
 # AUTHOR: kiki
-# UPDATED: 2026-12-26
-# TOTAL: 58
+# UPDATED: 2026-12-27
+# TOTAL: 64
 # Sources: https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Loon/TikTok/TikTok.list ; https://github.com/v2ray/domain-list-community/blob/master/data/tiktok
-# Avoid broad snssdk.com/pstatp.com (shared domestic services); overseas isnssdk/ipstatp/bytedapm added 2026-12-26. Other shared overseas CDN suffixes retained for playback compatibility; inspect logs before adding shared domains.
+# Avoid broad snssdk.com/pstatp.com/byteimg.com (shared domestic services); overseas isnssdk/ipstatp/bytedapm and ttcdn-us added 2026-12-26~27. Other shared overseas CDN suffixes retained for playback compatibility; inspect logs before adding shared domains.
 
 USER-AGENT,TikTok*
 DOMAIN-SUFFIX,tiktok.com
@@ -61,12 +61,20 @@ DOMAIN-SUFFIX,tiktokshop.com
 DOMAIN,lf19-pkgcdn.pitaya-clientai.com
 DOMAIN,lf16-campaign.ttlstatic.com
 
-# 2026-12-26: playback CDN suffixes observed missing (byteimg/byted are shared ByteDance CDN; akamaized only specific TikTok host to avoid broad match)
-DOMAIN-SUFFIX,byteimg.com
+# 2026-12-26: playback CDN rules observed missing (akamaized only specific TikTok host to avoid broad match)
 DOMAIN-SUFFIX,byted.org
 DOMAIN,v16m-default.akamaized.net
 
-# 2026-12-26: overseas SDK/stats suffixes (P1); redundant byteimg hosts + keyword,tiktokcdn removed (P2)
+# 2026-12-26: overseas SDK/stats suffixes (P1); keyword,tiktokcdn removed (P2)
 DOMAIN-SUFFIX,isnssdk.com
 DOMAIN-SUFFIX,ipstatp.com
 DOMAIN-SUFFIX,bytedapm.com
+
+# 2026-12-27: add missing TikTok US CDN/USDS config; narrow broad byteimg.com back to TikTok-only hosts (broad suffix hijacked domestic novel/mgsdk domains)
+DOMAIN-SUFFIX,ttcdn-us.com
+DOMAIN,config.mtp.sag.us-ashburn-1.oci.oraclecloud.com
+DOMAIN,p1-tt-ipv6.byteimg.com
+DOMAIN,p1-tt.byteimg.com
+DOMAIN,p26-tt.byteimg.com
+DOMAIN,p3-tt-ipv6.byteimg.com
+DOMAIN,p9-tt.byteimg.com
