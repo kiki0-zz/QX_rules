@@ -1,0 +1,48 @@
+# QX_rules 项目规则
+
+本文件为 `kiki0-zz/QX_rules` 仓库的常驻项目规则。所有针对本仓库的插件开发、维护、网站发布与 Loon 同步操作均需遵守以下规范。
+
+## 插件新增 / 更新三联规则
+
+每次新增插件或更新现有插件，必须完整执行 **仓库 → 网站 → 用户 Loon** 三联流程。**三处版本完全一致才算任务完成。**
+
+### 1. 仓库（`kiki0-zz/QX_rules` 的 `main` 分支）
+
+- **存放目录**：插件统一放在 `loon/master/` 下。
+- **命名规范**：`#!name = 功能@kiki`（**中间无空格**，例如 `中国电信去广告@kiki`、`苹果分流@kiki`）。
+- **图标规范**：`#!icon` 必须使用对应 App / 服务的**官方图标**（优先 App Store `mzstatic.com` 高清图标或可靠的官方图标源）。
+- **版本号规范**：`#!desc` 开头必须前置 `vX.Y.Z` 版本号（例如 `v1.0.0 ...`）；每次更新必须按改动幅度 bump 版本号，并同步 `#!date`。
+- **README 同步**：在 `README.md` 的「插件订阅」表格中同步新增或更新对应一行（包含插件名、简明说明、MITM 标识、jsDelivr 与 GitHub raw 订阅链接）。
+- **Git 提交与推送**：**只推 `main` 分支**；同一批相关改动（插件、脚本、README、站点同步等）批量合并成**一次 `git push`**，不要零碎多次推送或额外开分支。
+
+### 2. 网站（`https://hub.kikinode.top`，Cloudflare Worker `kiki-hub`）
+
+- **卡片规范**：在 `PLUGINS` 列表中新增或更新对应插件卡片：
+  - **分类**：仅使用 `去广告` / `分流` / `工具` 三类（与 `.list` 分流规则区分）。
+  - **MITM 标签**：按插件实际情况设置 `mitm: true/false`（需要 MITM 时展示「需 MITM」标签）。
+  - **简介**：控制在精炼的**一行简介**。
+  - **不显示版本号**：数据项中的 `version` 与仓库插件版本保持一致以便核对，但页面卡片 UI **不显示版本号**。
+  - **操作按钮**：保留 **导入（`loon://import?plugin=...`）+ 复制订阅**。
+- **部署与许愿池保护**：
+  - 修改前先通过 Cloudflare API（使用 `$CLOUDFLARE_API_TOKEN`）读取当前线上 `kiki-hub` Worker 源码与配置作为基准，避免被过期的本地 `site/index.html` 覆盖；更新后可同步刷新仓库内的 `site/index.html`。
+  - 部署 `kiki-hub` 时，**必须完整保留许愿池 API 路由（`/api/feedback`、`/api/feedback/vote`）以及 `FEEDBACK` KV Namespace 绑定**（动态读取现有 bindings 后原样带回，禁止清空绑定）。
+- **移动端自检**：每次部署后必须使用 **390px 移动端视口**自检并截图验证（确认卡片排版无溢出、图标加载正常、MITM 标签与一行简介完整、导入/复制按钮及许愿池入口正常）。
+
+### 3. 用户 Loon（通过 `loon-mcp` / `scripts/loon_mcp.py`）
+
+- **订阅源**：用户本机 Loon 一律安装 **GitHub raw 订阅**（`https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/<文件名>.plugin`），确保更新及时无 CDN 缓存延迟。
+- **安装后验证**：必须通过 Loon MCP 验证目标插件**已存在、版本与仓库一致、且处于 `enabled` 启用状态**。
+- **删除 / 更新定位**：删除或更新插件时必须使用**确切的订阅 URL**；如果通过插件列表无法直接匹配到确切 URL，先读取当前激活 profile 的 `[Plugin]` 段获取准确订阅 URL 再执行操作。
+
+## 完成前验收清单
+
+交付前逐项核对，缺一不可：
+
+1. **仓库**：`loon/master/<插件>.plugin` 版本号（`#!desc` 前置 `vX.Y.Z`）、官方图标、命名、以及 `README.md` 表格已同步并一次性推送至 `main`。
+2. **网站**：`hub.kikinode.top`（`kiki-hub`）卡片信息与版本一致、许愿池 API 与 `FEEDBACK` KV 绑定完好、390px 移动端自检截图通过。
+3. **用户 Loon**：已加载最新 raw 订阅，校验插件存在、版本一致且 `enabled`。
+
+## 安全规范
+
+- 本仓库为**公开仓库**，严禁在任何文件或提交中写入 `LOON_MCP_URL`、`LOON_MCP_TOKEN`、`CLOUDFLARE_API_TOKEN`、Cloudflare Account ID / KV Namespace ID、机场订阅链接、节点凭据或 MITM 证书私钥。
+- 所有外部服务调用均通过环境密钥变量（`$LOON_MCP_URL`、`$LOON_MCP_TOKEN`、`$CLOUDFLARE_API_TOKEN`）动态完成。
