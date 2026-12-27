@@ -50,7 +50,7 @@ nav.cats{display:flex;flex-direction:column;gap:2px}
 .cicon{width:38px;height:38px;border-radius:10px;object-fit:cover;flex:none;background:var(--bg)}
 .cicon.contain{object-fit:contain;padding:6px;background:#fff;border:1px solid var(--line)}
 .cicon-fb{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:16px;font-weight:700;flex:none}
-.ver{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cdesc{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-3px}
 .ctitle{font-size:14px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ctitle span{color:var(--faint);font-weight:400;font-size:12px}
 .tag{font-size:11.5px;line-height:1;padding:3.5px 7px;border-radius:6px;background:var(--bg);color:var(--sub)}
@@ -185,45 +185,45 @@ footer a{color:var(--sub)}
 <script>
 const CDN_BASE='https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/';
 const PLUGINS=[
-      { name: '淘宝闪购去广告@kiki', version: 'v1.0.1', category: '去广告', mitm: true, desc: '去开屏/弹窗广告，接口本地秒回，拦截 QUIC 与 HTTPDNS', icon: 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Taobao.png', fb: ['淘', '#FFF1E6', '#D9480F'], url: CDN_BASE + 'TaobaoFlash_Kiki.plugin' },
-      { name: '智行火车票去广告@kiki', version: 'v1.0.0', category: '去广告', mitm: true, desc: '拦截 tripAds 开屏广告接口，不影响携程其他业务', icon: 'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b8/9f/4b/b89f4ba2-d35f-095c-45c9-c68650e5bb86/AppIcon-0-0-1x_U007epad-0-1-85-220.png/256x256bb.jpg', fb: ['智', '#E7F5FF', '#1864AB'], url: CDN_BASE + 'Zhixing_Kiki.plugin' },
-      { name: '12306去广告@kiki', version: 'v1.0.2', category: '去广告', mitm: true, desc: '开屏秒回空广告不卡跳过页，不碰购票、订单与出行服务', icon: 'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ad/05/62/ad056221-9f87-c034-ce27-00c21a921bf3/AppIcon-0-0-1x_U007epad-0-1-0-0-85-220.png/256x256bb.jpg', fb: ['12', '#FFE8E8', '#C92A2A'], url: CDN_BASE + '12306_Kiki.plugin' },
-      { name: '叮咚买菜去广告@kiki', version: 'v1.0.3', category: '去广告', mitm: true, desc: '仅拦截开屏与预加载广告接口并空响应秒回，不碰购物车与下单', icon: 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8e/ae/c2/8eaec2fc-b57c-a82b-df0f-f115271a2c11/AppIcon-0-0-1x_U007emarketing-0-6-0-0-sRGB-85-220.png/256x256bb.jpg', fb: ['叮', '#EBFBEE', '#2B8A3E'], url: CDN_BASE + 'Dingdong_Kiki.plugin' },
-      { name: '菜鸟去广告@kiki', version: 'v1.0.0', category: '去广告', mitm: true, desc: '清理首页横幅、搜索推荐、商品营销与个人中心广告，保留查寄件', icon: 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Cainiao.png', fb: ['菜', '#E7F5FF', '#0B7285'], url: CDN_BASE + 'Cainiao_Kiki.plugin' },
-      { name: '红果短剧去广告@kiki', version: 'v1.0.0', category: '去广告', mitm: false, desc: '开屏及常见插播广告拦截，覆盖穿山甲广告域，纯规则无脚本', icon: 'https://cdn.jsdelivr.net/gh/Thelongdarkorg/loon-plugins@main/icons/hongguo.jpg', fb: ['红', '#FFF0F6', '#C2255C'], url: CDN_BASE + 'hongguo_ad_block.plugin' },
-      { name: '航旅纵横去广告@kiki', version: 'v1.0.0', category: '去广告', mitm: true, desc: '拦截开屏广告图片路径，不修改航班、行程、值机与登录接口', icon: 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Umetrip.png', fb: ['航', '#E3FAFC', '#0C8599'], url: CDN_BASE + 'AD_umetrip.plugin' },
-      { name: '鲨鱼记账去广告@kiki', version: 'v1.0.0', category: '去广告', mitm: true, desc: '去开屏广告并修复官方开屏配置接口导致的 3 秒启动卡顿', icon: 'https://cdn.jsdelivr.net/gh/lige47/QuanX-icon-rule@main/icon/06jichang/shayu.png', fb: ['鲨', '#FFF9DB', '#B45309'], url: CDN_BASE + 'ADshayujizhang.plugin' },
-      { name: 'Spotify去广告@kiki', version: 'v13.0.0', category: '去广告', mitm: true, desc: '首页视频广告与播放广告处理，含首页缓存刷新与自维护脚本', icon: 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Spotify.png', fb: ['Sp', '#EBFBEE', '#15803D'], url: CDN_BASE + 'spotify.plugin' },
-      { name: '苹果分流@kiki', version: 'v1.0.0', category: '分流', mitm: false, desc: 'App Store、iCloud、TestFlight 直连；News 与 TV+ 走海外策略', icon: 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Apple.png', fb: ['', '#F1F3F5', '#495057'], url: CDN_BASE + 'Apple_Kiki.plugin' },
-      { name: '苹果AI分流@kiki', version: 'v1.0.0', category: '分流', mitm: false, desc: '覆盖 Apple Intelligence、Siri 与 Private Cloud Compute，置于苹果分流上方', icon: 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Apple_Intelligence.png', fb: ['AI', '#EDF2FF', '#364FC7'], url: CDN_BASE + 'AppleIntelligence_Kiki.plugin' },
-      { name: 'Muse分流@kiki', version: 'v1.0.0', category: '分流', mitm: false, desc: 'Muse App、网页、Meta 登录、Graph API 与云端虚拟机统一代理', icon: 'https://cdn.jsdelivr.net/gh/lige47/QuanX-icon-rule@main/icon/04ProxySoft/Muse.png', fb: ['M', '#F3F4F6', '#475569'], url: CDN_BASE + 'Muse_Kiki.plugin' },
-      { name: '节点IP风险检测@kiki', version: 'v0.7.0', category: '工具', mitm: false, desc: '长按节点检测出口 IP、城市、ASN、风险分与纯净度星级报告', icon: 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/Other_icon/120px/Prevent_DNS_Leaks.png', fb: ['IP', '#E6FCF5', '#099268'], url: CDN_BASE + 'IPRisk_Kiki.plugin' },
-      { name: 'PTZone移动版@kiki', version: 'v0.2.6', category: '工具', mitm: true, desc: 'PTZone iPhone 移动端界面适配，种子页紧凑搜索，筛选与热门默认折叠', icon: 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Download.png', fb: ['PT', '#E7F5FF', '#1971C2'], url: CDN_BASE + 'PTZone-Mobile.plugin' }
+      { name: '淘宝闪购去广告@kiki', version: 'v1.0.1', category: '去广告', mitm: true, desc: '去开屏+弹窗广告', icon: 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Taobao.png', fb: ['淘', '#FFF1E6', '#D9480F'], url: CDN_BASE + 'TaobaoFlash_Kiki.plugin' },
+      { name: '智行火车票去广告@kiki', version: 'v1.0.0', category: '去广告', mitm: true, desc: '去开屏广告', icon: 'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b8/9f/4b/b89f4ba2-d35f-095c-45c9-c68650e5bb86/AppIcon-0-0-1x_U007epad-0-1-85-220.png/256x256bb.jpg', fb: ['智', '#E7F5FF', '#1864AB'], url: CDN_BASE + 'Zhixing_Kiki.plugin' },
+      { name: '12306去广告@kiki', version: 'v1.0.2', category: '去广告', mitm: true, desc: '去开屏广告，不卡跳过', icon: 'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ad/05/62/ad056221-9f87-c034-ce27-00c21a921bf3/AppIcon-0-0-1x_U007epad-0-1-0-0-85-220.png/256x256bb.jpg', fb: ['12', '#FFE8E8', '#C92A2A'], url: CDN_BASE + '12306_Kiki.plugin' },
+      { name: '叮咚买菜去广告@kiki', version: 'v1.0.3', category: '去广告', mitm: true, desc: '去开屏，活动页需关插件', icon: 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8e/ae/c2/8eaec2fc-b57c-a82b-df0f-f115271a2c11/AppIcon-0-0-1x_U007emarketing-0-6-0-0-sRGB-85-220.png/256x256bb.jpg', fb: ['叮', '#EBFBEE', '#2B8A3E'], url: CDN_BASE + 'Dingdong_Kiki.plugin' },
+      { name: '菜鸟去广告@kiki', version: 'v1.0.0', category: '去广告', mitm: true, desc: '净化首页与营销广告', icon: 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Cainiao.png', fb: ['菜', '#E7F5FF', '#0B7285'], url: CDN_BASE + 'Cainiao_Kiki.plugin' },
+      { name: '红果短剧去广告@kiki', version: 'v1.0.0', category: '去广告', mitm: false, desc: '去开屏+插播广告', icon: 'https://cdn.jsdelivr.net/gh/Thelongdarkorg/loon-plugins@main/icons/hongguo.jpg', fb: ['红', '#FFF0F6', '#C2255C'], url: CDN_BASE + 'hongguo_ad_block.plugin' },
+      { name: '航旅纵横去广告@kiki', version: 'v1.0.0', category: '去广告', mitm: true, desc: '去开屏广告', icon: 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Umetrip.png', fb: ['航', '#E3FAFC', '#0C8599'], url: CDN_BASE + 'AD_umetrip.plugin' },
+      { name: '鲨鱼记账去广告@kiki', version: 'v1.0.0', category: '去广告', mitm: true, desc: '去开屏广告，修复启动卡顿', icon: 'https://cdn.jsdelivr.net/gh/lige47/QuanX-icon-rule@main/icon/06jichang/shayu.png', fb: ['鲨', '#FFF9DB', '#B45309'], url: CDN_BASE + 'ADshayujizhang.plugin' },
+      { name: 'Spotify去广告@kiki', version: 'v1.0.0', category: '去广告', mitm: true, desc: '去播放+首页视频广告', icon: 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Spotify.png', fb: ['Sp', '#EBFBEE', '#15803D'], url: CDN_BASE + 'spotify.plugin' },
+      { name: '苹果分流@kiki', version: 'v1.0.0', category: '分流', mitm: false, desc: '苹果服务直连/海外分流', icon: 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Apple.png', fb: ['', '#F1F3F5', '#495057'], url: CDN_BASE + 'Apple_Kiki.plugin' },
+      { name: '苹果AI分流@kiki', version: 'v1.0.0', category: '分流', mitm: false, desc: 'Apple Intelligence 分流', icon: 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Apple_Intelligence.png', fb: ['AI', '#EDF2FF', '#364FC7'], url: CDN_BASE + 'AppleIntelligence_Kiki.plugin' },
+      { name: 'Meta分流@kiki', version: 'v1.0.1', category: '分流', mitm: false, desc: 'Meta / Muse 全服务统一分流', icon: 'https://cdn.jsdelivr.net/gh/lige47/QuanX-icon-rule@main/icon/04ProxySoft/Muse.png', fb: ['M', '#F3F4F6', '#475569'], url: CDN_BASE + 'Muse_Kiki.plugin' },
+      { name: '节点IP风险检测@kiki', version: 'v0.7.0', category: '工具', mitm: false, desc: '检测节点 IP 纯净度', icon: 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/Other_icon/120px/Prevent_DNS_Leaks.png', fb: ['IP', '#E6FCF5', '#099268'], url: CDN_BASE + 'IPRisk_Kiki.plugin' },
+      { name: 'PTZone移动版@kiki', version: 'v0.2.6', category: '工具', mitm: true, desc: 'PTZone 移动端界面适配', icon: 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Download.png', fb: ['PT', '#E7F5FF', '#1971C2'], url: CDN_BASE + 'PTZone-Mobile.plugin' }
     ];
 const RULES=[
-      ['Chatgpt','ChatGPT', 'ChatGPT / OpenAI 服务分流', 'AI', 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/ChatGPT.png'],
-      ['Claude','', 'Claude / Anthropic / Claude Code 分流', 'Cl', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Claude.png'],
-      ['Google','', 'Google 全家桶服务分流', 'G', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Google.png'],
-      ['Meta','', 'WhatsApp / Instagram / Facebook / Messenger 分流', 'M', 'https://www.google.com/s2/favicons?domain=meta.com&sz=128'],
-      ['Twitter','', 'X / Twitter 分流', 'X', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/X.png'],
-      ['Telegram','', 'Telegram 域名与 IP 网段分流', 'Tg', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Telegram.png'],
-      ['YouTube','', 'YouTube 及视频 CDN 分流', 'YT', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/YouTube.png'],
-      ['Tiktok','TikTok', 'TikTok / ByteDance 海外分流', 'Tk', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/TikTok.png'],
-      ['Spotify','', 'Spotify 分流（配合去广告插件使用）', 'Sp', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Spotify.png'],
-      ['Tailscale','', 'Tailscale 控制面与 DERP 中继分流', 'Ts', 'https://www.google.com/s2/favicons?domain=tailscale.com&sz=128'],
-      ['Speedtest','', 'Ookla Speedtest 测速分流', 'St', 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Speedtest.png'],
-      ['Qidian','起点读书', '起点读书分流', '起', 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7d/6f/60/7d6f60c8-1aa8-416b-660a-d87aa6ba0deb/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-GLES2_U002c0-85-220.png/256x256bb.jpg'],
-      ['MahjongSoul','雀魂', '雀魂麻将分流', '雀', 'https://www.google.com/s2/favicons?domain=mahjongsoul.com&sz=128'],
-      ['Luokewangguo','洛克王国', '洛克王国：世界分流', '洛', 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/66/54/32/66543228-03f5-e17c-20f7-1978c30c5b63/AppIcon-1x_U007emarketing-0-8-0-85-220-0.png/256x256bb.jpg'],
-      ['Pornhub','', 'Pornhub 及 CDN 分流', 'Ph', 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Pornhub.png'],
-      ['GeoIP_CN','中国IP段', '国内 IP 兜底，GEOIP,CN 选 DIRECT 直连', 'CN', 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/China.png']
+      ['Chatgpt','ChatGPT', 'ChatGPT / OpenAI 分流规则', 'AI', 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/ChatGPT.png'],
+      ['Claude','', 'Claude 服务分流规则', 'Cl', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Claude.png'],
+      ['Google','', 'Google 全家桶分流规则', 'G', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Google.png'],
+      ['Meta','', 'Meta 全家桶分流规则', 'M', 'https://www.google.com/s2/favicons?domain=meta.com&sz=128'],
+      ['Twitter','', 'X / Twitter 分流规则', 'X', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/X.png'],
+      ['Telegram','', 'Telegram 分流规则', 'Tg', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Telegram.png'],
+      ['YouTube','', 'YouTube 分流规则', 'YT', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/YouTube.png'],
+      ['Tiktok','TikTok', 'TikTok 分流规则', 'Tk', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/TikTok.png'],
+      ['Spotify','', 'Spotify 分流规则', 'Sp', 'https://cdn.jsdelivr.net/gh/luestr/IconResource@main/App_icon/120px/Spotify.png'],
+      ['Tailscale','', 'Tailscale 分流规则', 'Ts', 'https://www.google.com/s2/favicons?domain=tailscale.com&sz=128'],
+      ['Speedtest','', '测速服务分流规则', 'St', 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Speedtest.png'],
+      ['Qidian','起点读书', '起点读书分流规则', '起', 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7d/6f/60/7d6f60c8-1aa8-416b-660a-d87aa6ba0deb/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-GLES2_U002c0-85-220.png/256x256bb.jpg'],
+      ['MahjongSoul','雀魂', '雀魂分流规则', '雀', 'https://www.google.com/s2/favicons?domain=mahjongsoul.com&sz=128'],
+      ['Luokewangguo','洛克王国', '洛克王国分流规则', '洛', 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/66/54/32/66543228-03f5-e17c-20f7-1978c30c5b63/AppIcon-1x_U007emarketing-0-8-0-85-220-0.png/256x256bb.jpg'],
+      ['Pornhub','', 'Pornhub 分流规则', 'Ph', 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Pornhub.png'],
+      ['GeoIP_CN','中国IP段', '国内 IP 直连兜底规则', 'CN', 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/China.png']
     ].map(([file, display, desc, fbText, icon]) => ({
       name: (display||file) + ' 分流规则', version: '.list', category: '分流规则', mitm: false, isRule: true,
       desc, kw: file, icon: icon||'', fb: [fbText, '#FFF1E6', '#D9480F'], url: CDN_BASE + file + '.list'
     }));
     RULES.push({
       name: 'Cloudflare 分流规则', version: '.list', category: '分流规则', mitm: false, isRule: true,
-      desc: 'Cloudflare 域名与 IP 段分流', icon: 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Cloudflare.png', fb: ['CF', '#FFF4E6', '#D9480F'],
+      desc: 'Cloudflare 分流规则', icon: 'https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Cloudflare.png', fb: ['CF', '#FFF4E6', '#D9480F'],
       url: 'https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/Cloudflare.list'
     });
     const ITEMS = PLUGINS.concat(RULES);
@@ -249,10 +249,12 @@ function card(it){
  const acts=it.kind==='plugin'
   ?`<button class="act" data-copy="${it.url}">复制</button><a class="act primary" href="loon://import?plugin=${encodeURIComponent(it.url)}">导入 →</a>`
   :`<button class="act primary" data-copy="${it.url}">复制订阅</button>`;
- if(it.kind==='rule')return `<article class="card"><div class="crow">${icon}<div class="cside">${tags}<span class="ver">${it.version}</span></div></div>
- <div class="crow"><div class="ctitle" title="${esc(it.name)}">${esc(it.name)}</div><button class="act primary" data-copy="${it.url}">复制订阅</button></div></article>`;
- return `<article class="card"><div class="crow">${icon}<div class="cside">${tags}<span class="ver">${it.version}</span></div></div>
+ if(it.kind==='rule')return `<article class="card"><div class="crow">${icon}<div class="cside">${tags}</div></div>
+ <div class="crow"><div class="ctitle" title="${esc(it.name)}">${esc(it.name)}</div><button class="act primary" data-copy="${it.url}">复制订阅</button></div>
+ <div class="cdesc" title="${esc(it.desc)}">${esc(it.desc)}</div></article>`;
+ return `<article class="card"><div class="crow">${icon}<div class="cside">${tags}</div></div>
  <div class="ctitle" title="${esc(it.name)}${it.author}">${esc(it.name)}</div>
+ <div class="cdesc" title="${esc(it.desc)}">${esc(it.desc)}</div>
  <div class="cact">${acts}</div></article>`;
 }
 function render(){
