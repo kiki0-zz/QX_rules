@@ -1,6 +1,8 @@
 /**
- * 节点风险检测 v1.2.2
+ * 节点风险检测 v1.2.3
  * Loon Generic script; runs ONLY when launched from a node/strategy menu.
+ * Optimized for low latency: racing exit probes, t=0 parallel direct queries, lazy ipwho fallback,
+ * tighter timeouts, and a soft grace window once primary Net.Coffee data settles.
  * Primary source: Net.Coffee (trust score, native/broadcast, IDC/ISP, Radar human/bot ratio,
  * 0-100 abuse risk score, 10-point TikTok/Social/AI scene assessment, 12-engine DNSBL).
  * Chain & Geo: Local direct exit, node entry IP resolution/geo, landing coordinates & RPKI.
@@ -134,60 +136,85 @@
   function exitIP() {
     var primary = [
       { name: 'Cloudflare Trace', url: 'https://www.cloudflare.com/cdn-cgi/trace', kind: 'trace' },
-      { name: 'ident.me', url: 'https://v4.ident.me/', kind: 'text' },
+      { name: 'ipinfo.io', url: 'https://ipinfo.io/json', kind: 'json' },
       { name: 'ipify IPv4', url: 'https://api4.ipify.org?format=json', kind: 'json' },
-      { name: 'ipinfo.io', url: 'https://ipinfo.io/json', kind: 'json' }
-    ];
-    var backup = [
-      { name: 'ipapi.is', url: 'https://api.ipapi.is/', kind: 'json' },
       { name: 'ip.sb', url: 'https://api.ip.sb/ip', kind: 'text' }
     ];
+    var backup = [
+      { name: 'ident.me', url: 'https://v4.ident.me/', kind: 'text' },
+      { name: 'ipify', url: 'https://api64.ipify.org?format=json', kind: 'json' }
+    ];
     var problems = [];
-    function probe(p) {
-      return request('get', p.url, 9000).then(function (raw) {
-        var ip = '';
-        if (p.kind === 'trace') {
-          var m = raw.match(/(?:^|\n)ip=([^\r\n]+)/);
-          ip = m ? m[1].trim() : '';
-        } else if (p.kind === 'json') {
-          var obj;
-          try { obj = JSON.parse(raw); } catch (_) { throw new Error('非 JSON 响应'); }
-          ip = String((obj && (obj.ip || obj.query)) || '').trim();
-        } else {
-          ip = String(raw || '').trim();
+    var goodCount = 0;
+    var resolvedObj = null;
+
+    function parseProbeIP(p, raw) {
+      if (p.kind === 'trace') {
+        var m = raw.match(/(?:^|\n)ip=([^\r\n]+)/);
+        return m ? m[1].trim() : '';
+      }
+      if (p.kind === 'json') {
+        var obj;
+        try { obj = JSON.parse(raw); } catch (_) { throw new Error('非 JSON 响应'); }
+        return String((obj && (obj.ip || obj.query)) || '').trim();
+      }
+      return String(raw || '').trim();
+    }
+
+    function raceGroup(probes, timeoutMs) {
+      return new Promise(function (resolve, reject) {
+        var settled = false;
+        var remaining = probes.length;
+        var ipv6Rec = null;
+        var v6Timer = null;
+
+        function finishWith(rec) {
+          if (settled) return;
+          settled = true;
+          if (v6Timer) { clearTimeout(v6Timer); v6Timer = null; }
+          resolvedObj = {
+            ip: rec.ip,
+            source: rec.name,
+            ipv6: rec.ip.indexOf(':') < 0 ? (ipv6Rec ? ipv6Rec.ip : '') : '',
+            warning: '',
+            probeCount: goodCount,
+            failed: problems
+          };
+          resolve(resolvedObj);
         }
-        if (!validIP(ip)) throw new Error('未返回有效 IP');
-        return { name: p.name, ip: ip };
-      }).catch(function (e) {
-        problems.push(p.name + '：' + errorText(e));
-        return null;
+
+        probes.forEach(function (p) {
+          request('get', p.url, timeoutMs).then(function (raw) {
+            var ip = parseProbeIP(p, raw);
+            if (!validIP(ip)) throw new Error('未返回有效 IP');
+            goodCount++;
+            var rec = { name: p.name, ip: ip };
+            if (ip.indexOf(':') < 0) {
+              if (!settled) finishWith(rec);
+            } else {
+              if (!ipv6Rec) ipv6Rec = rec;
+              if (resolvedObj && !resolvedObj.ipv6 && resolvedObj.ip.indexOf(':') < 0) {
+                resolvedObj.ipv6 = ip;
+              }
+              if (!settled && !v6Timer) {
+                v6Timer = setTimeout(function () { finishWith(ipv6Rec); }, 400);
+              }
+            }
+          }).catch(function (e) {
+            problems.push(p.name + '：' + errorText(e));
+          }).then(function () {
+            remaining--;
+            if (remaining === 0 && !settled) {
+              if (ipv6Rec) finishWith(ipv6Rec);
+              else reject(new Error('出口 IP 无法获取：\n' + problems.join('\n')));
+            }
+          });
+        });
       });
     }
-    function choose(records) {
-      var good = records.filter(Boolean);
-      if (!good.length) throw new Error('出口 IP 无法获取：\n' + problems.join('\n'));
-      var v4 = good.filter(function (x) { return x.ip.indexOf(':') < 0; });
-      var v6 = good.filter(function (x) { return x.ip.indexOf(':') >= 0; });
-      var chosen = v4.length ? v4 : v6;
-      var counts = {};
-      chosen.forEach(function (x) { counts[x.ip] = (counts[x.ip] || 0) + 1; });
-      var ips = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
-      var ip = ips[0];
-      var mismatch = ips.length > 1
-        ? ('同类 IP 探测不一致：' + chosen.map(function (x) { return x.name + '=' + x.ip; }).join('，'))
-        : '';
-      return {
-        ip: ip,
-        source: chosen.filter(function (x) { return x.ip === ip; }).map(function (x) { return x.name; }).join('、'),
-        ipv6: v4.length && v6.length ? v6[0].ip : '',
-        warning: mismatch,
-        probeCount: good.length,
-        failed: problems
-      };
-    }
-    return Promise.all(primary.map(probe)).then(function (xs) {
-      if (xs.some(Boolean)) return choose(xs);
-      return Promise.all(backup.map(probe)).then(choose);
+
+    return raceGroup(primary, 3500).catch(function () {
+      return raceGroup(backup, 3500);
     });
   }
 
@@ -331,7 +358,7 @@
   }
 
   function fetchLocalExit() {
-    return getJSON('https://myip.ipip.net/json', 6000, null, 'DIRECT').then(function (r) {
+    return getJSON('https://myip.ipip.net/json', 3000, null, 'DIRECT').then(function (r) {
       if (!r || r.ret !== 'ok' || !r.data || !validIP(r.data.ip)) throw new Error('ipip 无效响应');
       var loc = Array.isArray(r.data.location) ? r.data.location : [];
       var c = String(loc[0] || '').trim();
@@ -347,7 +374,7 @@
       }
       return { ip: r.data.ip, place: place, isp: isp };
     }).catch(function () {
-      return getJSON('https://api.ip.sb/geoip', 6000, null, 'DIRECT').then(function (r) {
+      return getJSON('https://api.ip.sb/geoip', 3000, null, 'DIRECT').then(function (r) {
         if (!r || !validIP(r.ip)) throw new Error('ip.sb 无效响应');
         var cc = String(r.country_code || '').toUpperCase();
         var place = [ccNameZh(cc, r.country), r.city || r.region].filter(Boolean).join(' ');
@@ -358,7 +385,7 @@
 
   function resolveHostDoH(host) {
     function queryType(type, code) {
-      return getJSON('https://dns.alidns.com/resolve?name=' + encodeURIComponent(host) + '&type=' + type, 6000, null, 'DIRECT')
+      return getJSON('https://dns.alidns.com/resolve?name=' + encodeURIComponent(host) + '&type=' + type, 2500, null, 'DIRECT')
         .then(function (r) {
           var ans = (r && Array.isArray(r.Answer)) ? r.Answer : [];
           for (var i = 0; i < ans.length; i++) {
@@ -375,87 +402,142 @@
     });
   }
 
-  function fetchEntryInfo(landingIP, ncHeaders) {
+  function fetchEntryInfo() {
     var host = rawNodeServer();
     if (!host) return Promise.resolve(null);
     var resolveP = validIP(host) ? Promise.resolve(host) : resolveHostDoH(host);
     return resolveP.then(function (entryIP) {
       if (!entryIP || !validIP(entryIP)) return null;
-      if (entryIP.toLowerCase() === landingIP.toLowerCase()) {
-        return { ip: entryIP, sameAsLanding: true, host: host };
-      }
-      return getJSON('https://ip.net.coffee/api/ipv2/lookup/' + encodeURIComponent(entryIP), 8000, ncHeaders)
-        .then(function (d) {
-          if (!d || !d.ip) throw new Error('nc entry empty');
-          var cc = String(d.countryCode || '').toUpperCase();
-          var zh = ccNameZh(cc, d.country);
-          var city = cityLevelEnglish(d.country, d.city);
+      return getJSON('https://api.ip.sb/geoip/' + encodeURIComponent(entryIP), 3500, null, 'DIRECT')
+        .then(function (r) {
+          if (!r || !r.ip) throw new Error('ip.sb entry empty');
+          var cc = String(r.country_code || '').toUpperCase();
+          var zh = ccNameZh(cc, r.country);
+          var city = cityLevelEnglish(r.country, r.city);
           var place = (city && city !== '未知' && city !== zh && !(cc === 'HK' && city === 'Hong Kong') && !(cc === 'SG' && city === 'Singapore'))
             ? (zh + ' ' + city) : zh;
-          return { ip: entryIP, sameAsLanding: false, host: host, place: place, isp: txt(d.isp, txt(d.company_name, '')) };
+          return { ip: entryIP, host: host, place: place, isp: String(r.isp || r.organization || '').trim() };
         })
         .catch(function () {
-          return getJSON('https://api.ip.sb/geoip/' + encodeURIComponent(entryIP), 6000, null, 'DIRECT').then(function (r) {
-            if (!r || !r.ip) return { ip: entryIP, sameAsLanding: false, host: host, place: '', isp: '' };
-            var cc = String(r.country_code || '').toUpperCase();
-            var zh = ccNameZh(cc, r.country);
-            var place = (r.city && r.city !== zh && !(cc === 'HK' && r.city === 'Hong Kong')) ? (zh + ' ' + r.city) : zh;
-            return { ip: entryIP, sameAsLanding: false, host: host, place: place, isp: String(r.isp || r.organization || '').trim() };
-          }).catch(function () {
-            return { ip: entryIP, sameAsLanding: false, host: host, place: '', isp: '' };
-          });
+          return { ip: entryIP, host: host, place: '', isp: '' };
         });
     });
   }
 
-  function examine(discovery) {
+  function hasNcCoords(ncObj) {
+    if (!ncObj || !Array.isArray(ncObj.geo_sources)) return false;
+    for (var i = 0; i < ncObj.geo_sources.length; i++) {
+      var gs = ncObj.geo_sources[i];
+      if (gs && gs.lat != null && gs.lon != null && Number.isFinite(Number(gs.lat)) && Number.isFinite(Number(gs.lon))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function examine(discovery, earlyJobs) {
     var ip = discovery.ip;
     var outcomes = {};
-    var jobs = [];
+    var tracked = ['netcoffee', 'nc_dnsbl', 'local_exit', 'node_entry', 'proxycheck', 'ippure'];
     var ncHeaders = {
       Accept: 'application/json, text/plain, */*',
       'User-Agent': SAFARI_UA,
       Referer: 'https://ip.net.coffee/ip/' + encodeURIComponent(ip)
     };
 
-    function add(name, promise) {
-      jobs.push(
-        promise
-          .then(function (v) { outcomes[name] = { ok: true, data: v }; })
-          .catch(function (e) { outcomes[name] = { ok: false, error: errorText(e) }; })
-      );
+    var rendered = false;
+    var pending = 0;
+    var coreDone = false;
+    var graceTimer = null;
+    var hardTimer = null;
+    var ipwhoStarted = false;
+    var ncFailed = false;
+    var proxycheckDone = false;
+    var proxycheckOk = false;
+
+    function maybeProceed() {
+      if (rendered) return;
+      if (pending === 0) {
+        renderCard();
+      } else if (coreDone && !graceTimer) {
+        var graceMs = (ncFailed && (!proxycheckDone || !proxycheckOk)) ? 2500 : 1800;
+        graceTimer = setTimeout(renderCard, graceMs);
+      }
     }
 
-    // 1. Primary source: Net.Coffee v2 lookup -> chained ASN Radar human/bot traffic
-    var ncLookupPromise = getJSON('https://ip.net.coffee/api/ipv2/lookup/' + encodeURIComponent(ip), 12000, ncHeaders)
+    function add(name, promise) {
+      pending++;
+      promise
+        .then(function (v) { outcomes[name] = { ok: true, data: v }; })
+        .catch(function (e) { outcomes[name] = { ok: false, error: errorText(e) }; })
+        .then(function () {
+          if (name === 'proxycheck') {
+            proxycheckDone = true;
+            var rec = outcomes.proxycheck && outcomes.proxycheck.ok && outcomes.proxycheck.data && outcomes.proxycheck.data[ip];
+            proxycheckOk = !!(rec && rec.detections && (outcomes.proxycheck.data.status === 'ok' || outcomes.proxycheck.data.status === 'warning'));
+          }
+          pending--;
+          maybeProceed();
+        });
+    }
+
+    function attachEarly(name, earlyPromise) {
+      pending++;
+      earlyPromise.then(function (res) {
+        outcomes[name] = res;
+        pending--;
+        maybeProceed();
+      });
+    }
+
+    function triggerIpwho(timeoutMs) {
+      if (ipwhoStarted || rendered) return;
+      ipwhoStarted = true;
+      tracked.push('ipwho');
+      add('ipwho', getJSON('https://ipwho.is/' + encodeURIComponent(ip), timeoutMs || 3000));
+    }
+
+    // 0. Attach direct queries that already started at t=0ms
+    attachEarly('local_exit', earlyJobs.local_exit);
+    attachEarly('node_entry', earlyJobs.node_entry);
+
+    // 1. Primary source: Net.Coffee v2 lookup (5.5s) -> chained ASN Radar (3.0s)
+    pending++;
+    var ncLookupPromise = getJSON('https://ip.net.coffee/api/ipv2/lookup/' + encodeURIComponent(ip), 5500, ncHeaders)
       .then(function (v) {
         outcomes.netcoffee = { ok: true, data: v };
-        if (v && v.asn) {
-          return getJSON('https://ip.net.coffee/api/ipv2/radar/' + encodeURIComponent(String(v.asn)), 10000, ncHeaders)
+        if (!v || !v.ip || !v.countryCode || !v.asn || !hasNcCoords(v)) {
+          if (!v || !v.ip) ncFailed = true;
+          triggerIpwho(3000);
+        }
+        if (v && v.asn && !rendered) {
+          tracked.push('nc_radar');
+          return getJSON('https://ip.net.coffee/api/ipv2/radar/' + encodeURIComponent(String(v.asn)), 3000, ncHeaders)
             .then(function (rv) { outcomes.nc_radar = { ok: true, data: rv }; })
             .catch(function (e) { outcomes.nc_radar = { ok: false, error: errorText(e) }; });
         }
       })
       .catch(function (e) {
+        ncFailed = true;
         outcomes.netcoffee = { ok: false, error: errorText(e) };
+        triggerIpwho(3000);
+      })
+      .then(function () {
+        coreDone = true;
+        pending--;
+        maybeProceed();
       });
-    jobs.push(ncLookupPromise);
+    void ncLookupPromise;
 
-    // 2. Net.Coffee 12-provider DNSBL blacklist check
-    add('nc_dnsbl', getJSON('https://ip.net.coffee/api/ipv2/dnsbl/' + encodeURIComponent(ip), 12000, ncHeaders));
-
-    // 3. Local direct exit + Node entry IP (parallel, replaces Entry/Landing plugin)
-    add('local_exit', fetchLocalExit());
-    add('node_entry', fetchEntryInfo(ip, ncHeaders));
-
-    // 4. Independent cross-check & fallback sources
-    add('proxycheck', getJSON('https://proxycheck.io/v3/' + encodeURIComponent(ip), 10000));
-    add('ippure', getJSON('https://my.ippure.com/v1/info', 10000));
-    add('ipwho', getJSON('https://ipwho.is/' + encodeURIComponent(ip), 10000));
+    // 2. Parallel auxiliary sources with tightened timeouts
+    add('nc_dnsbl', getJSON('https://ip.net.coffee/api/ipv2/dnsbl/' + encodeURIComponent(ip), 4500, ncHeaders));
+    add('proxycheck', getJSON('https://proxycheck.io/v3/' + encodeURIComponent(ip), 4500));
+    add('ippure', getJSON('https://my.ippure.com/v1/info', 4500));
 
     var apiKey = getConfig('ipapi_key');
     if (apiKey) {
-      add('ipapi', request('post', 'https://api.ipapi.is/', 10000,
+      tracked.push('ipapi');
+      add('ipapi', request('post', 'https://api.ipapi.is/', 4500,
         { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': SAFARI_UA },
         JSON.stringify({ q: ip, key: apiKey })).then(JSON.parse));
     }
@@ -464,18 +546,31 @@
     var sk = getConfig('scamalytics_key');
     if (su && sk) {
       var sr = getConfig('scamalytics_region').toUpperCase() === 'US' ? 'api11' : 'api12';
+      tracked.push('scamalytics');
       add('scamalytics', getJSON('https://' + sr + '.scamalytics.com/v3/' + encodeURIComponent(su) +
-        '?key=' + encodeURIComponent(sk) + '&ip=' + encodeURIComponent(ip), 10000));
+        '?key=' + encodeURIComponent(sk) + '&ip=' + encodeURIComponent(ip), 4500));
     }
 
     var ik = getConfig('ipqs_key');
     if (ik) {
+      tracked.push('ipqs');
       add('ipqs', getJSON('https://ipqualityscore.com/api/json/ip?ip=' + encodeURIComponent(ip) +
         '&strictness=0&allow_public_access_points=true&lighter_penalties=true&mobile=true',
-        10000, { 'IPQS-KEY': ik, Accept: 'application/json', 'User-Agent': SAFARI_UA }));
+        4500, { 'IPQS-KEY': ik, Accept: 'application/json', 'User-Agent': SAFARI_UA }));
     }
 
-    Promise.all(jobs).then(function () {
+    // Hard ceiling so no single hanging API can stall the popup past ~6.5s
+    hardTimer = setTimeout(renderCard, 6500);
+
+    function renderCard() {
+      if (rendered) return;
+      rendered = true;
+      if (graceTimer) { clearTimeout(graceTimer); graceTimer = null; }
+      if (hardTimer) { clearTimeout(hardTimer); hardTimer = null; }
+      tracked.forEach(function (n) {
+        if (!outcomes[n]) outcomes[n] = { ok: false, error: '超过收尾窗口，已跳过' };
+      });
+      try {
       var nc = (outcomes.netcoffee && outcomes.netcoffee.ok && outcomes.netcoffee.data && outcomes.netcoffee.data.ip)
         ? outcomes.netcoffee.data : null;
       var radar = (outcomes.nc_radar && outcomes.nc_radar.ok && outcomes.nc_radar.data && outcomes.nc_radar.data.ok)
@@ -688,7 +783,7 @@
       card.push('<div style="font-family:' + FONT + ';font-size:13px;line-height:1.48;text-align:left;color:#1e293b;padding:2px 4px 6px;">');
 
       // 0. Header: Node meta + IP & Trust Score + Geo/ISP/ASN
-      card.push('<div style="font-size:12px;color:#64748b;margin:0 0 2px;">' + hText(node) + ' · ' + (isV6 ? 'IPv6' : 'IPv4') + ' · v1.2.2</div>');
+      card.push('<div style="font-size:12px;color:#64748b;margin:0 0 2px;">' + hText(node) + ' · ' + (isV6 ? 'IPv6' : 'IPv4') + ' · v1.2.3</div>');
 
       var scoreTagHtml = '';
       if (trustScore !== null) {
@@ -814,7 +909,7 @@
 
       var nodeEntry = (outcomes.node_entry && outcomes.node_entry.ok && outcomes.node_entry.data) ? outcomes.node_entry.data : null;
       if (nodeEntry && nodeEntry.ip) {
-        if (nodeEntry.sameAsLanding) {
+        if (nodeEntry.ip.toLowerCase() === ip.toLowerCase()) {
           chainLines.push(metaRow('节点入口', '<b style="color:#1e293b;">' + htmlEsc(nodeEntry.ip) + '</b> · 同落地 IP'));
         } else {
           var entryTail = [nodeEntry.place, (nodeEntry.isp && nodeEntry.isp !== '未知') ? nodeEntry.isp : ''].filter(Boolean).join(' · ');
@@ -889,16 +984,32 @@
 
       card.push('</div>');
       finishHtml(card.join(''));
-    }).catch(function (e) {
-      finish('节点风险检测 · 检测错误', errorText(e));
-    });
+      } catch (e) {
+        finish('节点风险检测 · 检测错误', errorText(e));
+      }
+    }
   }
 
   if (!node) {
     finish('节点风险检测', '请在 Loon 节点列表长按具体节点运行检测。');
     return;
   }
-  exitIP().then(examine).catch(function (e) {
+
+  function wrapEarly(promise) {
+    return promise
+      .then(function (v) { return { ok: true, data: v }; })
+      .catch(function (e) { return { ok: false, error: errorText(e) }; });
+  }
+
+  // Launch direct chain queries at t=0ms in parallel with proxy exit IP race
+  var earlyJobs = {
+    local_exit: wrapEarly(fetchLocalExit()),
+    node_entry: wrapEarly(fetchEntryInfo())
+  };
+
+  exitIP().then(function (discovery) {
+    examine(discovery, earlyJobs);
+  }).catch(function (e) {
     finish('节点风险检测 · 出口探测失败', '节点：' + node + '\n' + String((e && e.message) || e).slice(0, 850));
   });
 })();
