@@ -1,8 +1,9 @@
 /**
- * 节点 IP 风险检测（Kiki版）v1.2.0
+ * 节点风险检测 v1.2.1
  * Loon Generic script; runs ONLY when launched from a node/strategy menu.
  * Primary source: Net.Coffee (trust score, native/broadcast, IDC/ISP, Radar human/bot ratio,
- * 10-point TikTok/Social/AI scene assessment, 12-engine DNSBL).
+ * 0-100 abuse risk score, 10-point TikTok/Social/AI scene assessment, 12-engine DNSBL).
+ * Chain & Geo: Local direct exit, node entry IP resolution/geo, landing coordinates & RPKI.
  * Independent cross-check & fallback: proxycheck.io, IPPure, ipwho.is, optional ipapi.is / Scamalytics / IPQS.
  * Maintainer: https://github.com/kiki0-zz/QX_rules
  */
@@ -27,11 +28,12 @@
     done = true;
     $done({ title: '\u200B', htmlMessage: html, icon: 'shield.lefthalf.filled' });
   }
-  function request(method, url, timeout, headers, body) {
+  function request(method, url, timeout, headers, body, nodeOverride) {
     return new Promise(function (resolve, reject) {
+      var targetNode = nodeOverride !== undefined ? nodeOverride : node;
       var options = {
         url: url,
-        node: node,
+        node: targetNode,
         timeout: timeout,
         insecure: false,
         headers: headers || {
@@ -54,8 +56,8 @@
       }
     });
   }
-  function getJSON(url, timeout, headers) {
-    return request('get', url, timeout, headers).then(function (text) {
+  function getJSON(url, timeout, headers, nodeOverride) {
+    return request('get', url, timeout, headers, undefined, nodeOverride).then(function (text) {
       try { return JSON.parse(String(text)); } catch (_) { throw new Error('非 JSON 响应'); }
     });
   }
@@ -314,6 +316,98 @@
     return map[t.toLowerCase()] || t;
   }
 
+  function rawNodeServer() {
+    var info = (params && params.nodeInfo) || {};
+    var cand = info.address || info.server || info.host || info.ip || params.address || params.server || '';
+    cand = String(cand || '').trim();
+    if (!cand) return '';
+    if (cand.charAt(0) === '[') {
+      var end = cand.indexOf(']');
+      return end > 1 ? cand.slice(1, end) : cand;
+    }
+    var parts = cand.split(':');
+    if (parts.length === 2 && /^\d+$/.test(parts[1])) return parts[0];
+    return cand;
+  }
+
+  function fetchLocalExit() {
+    return getJSON('https://myip.ipip.net/json', 6000, null, 'DIRECT').then(function (r) {
+      if (!r || r.ret !== 'ok' || !r.data || !validIP(r.data.ip)) throw new Error('ipip 无效响应');
+      var loc = Array.isArray(r.data.location) ? r.data.location : [];
+      var c = String(loc[0] || '').trim();
+      var p = String(loc[1] || '').trim();
+      var ci = String(loc[2] || '').trim();
+      var isp = String(loc[4] || '').trim();
+      var place = '';
+      if (c === '中国') {
+        if (p && ci && p !== ci) place = p + ci;
+        else place = p || ci || c;
+      } else {
+        place = [c, ci || p].filter(Boolean).join(' ');
+      }
+      return { ip: r.data.ip, place: place, isp: isp };
+    }).catch(function () {
+      return getJSON('https://api.ip.sb/geoip', 6000, null, 'DIRECT').then(function (r) {
+        if (!r || !validIP(r.ip)) throw new Error('ip.sb 无效响应');
+        var cc = String(r.country_code || '').toUpperCase();
+        var place = [ccNameZh(cc, r.country), r.city || r.region].filter(Boolean).join(' ');
+        return { ip: r.ip, place: place, isp: String(r.isp || r.organization || '').trim() };
+      });
+    });
+  }
+
+  function resolveHostDoH(host) {
+    function queryType(type, code) {
+      return getJSON('https://dns.alidns.com/resolve?name=' + encodeURIComponent(host) + '&type=' + type, 6000, null, 'DIRECT')
+        .then(function (r) {
+          var ans = (r && Array.isArray(r.Answer)) ? r.Answer : [];
+          for (var i = 0; i < ans.length; i++) {
+            var a = ans[i];
+            if (a && a.type === code && validIP(String(a.data || '').trim())) {
+              return String(a.data).trim();
+            }
+          }
+          return '';
+        }).catch(function () { return ''; });
+    }
+    return queryType('A', 1).then(function (ip) {
+      return ip || queryType('AAAA', 28);
+    });
+  }
+
+  function fetchEntryInfo(landingIP, ncHeaders) {
+    var host = rawNodeServer();
+    if (!host) return Promise.resolve(null);
+    var resolveP = validIP(host) ? Promise.resolve(host) : resolveHostDoH(host);
+    return resolveP.then(function (entryIP) {
+      if (!entryIP || !validIP(entryIP)) return null;
+      if (entryIP.toLowerCase() === landingIP.toLowerCase()) {
+        return { ip: entryIP, sameAsLanding: true, host: host };
+      }
+      return getJSON('https://ip.net.coffee/api/ipv2/lookup/' + encodeURIComponent(entryIP), 8000, ncHeaders)
+        .then(function (d) {
+          if (!d || !d.ip) throw new Error('nc entry empty');
+          var cc = String(d.countryCode || '').toUpperCase();
+          var zh = ccNameZh(cc, d.country);
+          var city = cityLevelEnglish(d.country, d.city);
+          var place = (city && city !== '未知' && city !== zh && !(cc === 'HK' && city === 'Hong Kong') && !(cc === 'SG' && city === 'Singapore'))
+            ? (zh + ' ' + city) : zh;
+          return { ip: entryIP, sameAsLanding: false, host: host, place: place, isp: txt(d.isp, txt(d.company_name, '')) };
+        })
+        .catch(function () {
+          return getJSON('https://api.ip.sb/geoip/' + encodeURIComponent(entryIP), 6000, null, 'DIRECT').then(function (r) {
+            if (!r || !r.ip) return { ip: entryIP, sameAsLanding: false, host: host, place: '', isp: '' };
+            var cc = String(r.country_code || '').toUpperCase();
+            var zh = ccNameZh(cc, r.country);
+            var place = (r.city && r.city !== zh && !(cc === 'HK' && r.city === 'Hong Kong')) ? (zh + ' ' + r.city) : zh;
+            return { ip: entryIP, sameAsLanding: false, host: host, place: place, isp: String(r.isp || r.organization || '').trim() };
+          }).catch(function () {
+            return { ip: entryIP, sameAsLanding: false, host: host, place: '', isp: '' };
+          });
+        });
+    });
+  }
+
   function examine(discovery) {
     var ip = discovery.ip;
     var outcomes = {};
@@ -350,7 +444,11 @@
     // 2. Net.Coffee 12-provider DNSBL blacklist check
     add('nc_dnsbl', getJSON('https://ip.net.coffee/api/ipv2/dnsbl/' + encodeURIComponent(ip), 12000, ncHeaders));
 
-    // 3. Independent cross-check & fallback sources
+    // 3. Local direct exit + Node entry IP (parallel, replaces Entry/Landing plugin)
+    add('local_exit', fetchLocalExit());
+    add('node_entry', fetchEntryInfo(ip, ncHeaders));
+
+    // 4. Independent cross-check & fallback sources
     add('proxycheck', getJSON('https://proxycheck.io/v3/' + encodeURIComponent(ip), 10000));
     add('ippure', getJSON('https://my.ippure.com/v1/info', 10000));
     add('ipwho', getJSON('https://ipwho.is/' + encodeURIComponent(ip), 10000));
@@ -495,6 +593,7 @@
       var showDetails = conf && (conf.show_details === true || conf.show_details === 'true');
 
       // Helpers tailored for Loon's iOS NSAttributedString HTML renderer
+      var FONT = '-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif';
       var DIVIDER = '<div style="color:#cbd5e1;font-size:11px;line-height:1.1;margin:6px 0;">──────────────────</div>';
       function repeatChar(ch, n) {
         var out = '';
@@ -502,18 +601,21 @@
         return out;
       }
       function secTitle(title) {
-        return '<div style="font-size:12px;font-weight:700;color:#64748b;margin:0 0 3px;"><span style="color:#2563eb;">▎</span>' + htmlEsc(title) + '</div>';
+        return '<div style="font-family:' + FONT + ';font-size:12px;font-weight:700;color:#64748b;margin:0 0 3px;"><span style="color:#2563eb;">▎</span>' + htmlEsc(title) + '</div>';
       }
-      function row(label, valHtml) {
-        return '<div style="font-size:13px;line-height:1.55;margin:2px 0;color:#1e293b;">' +
-          '<span style="color:#64748b;">' + htmlEsc(label) + '　</span>' + valHtml + '</div>';
+      function trRow(label, valHtml, sizePx, valColor) {
+        var sz = sizePx || 13;
+        var vc = valColor || '#1e293b';
+        return '<tr>' +
+          '<td width="64" valign="top" style="width:64px;padding:1.5px 6px 1.5px 0;font-family:' + FONT + ';font-size:' + sz + 'px;line-height:1.5;color:#64748b;white-space:nowrap;">' + htmlEsc(label) + '</td>' +
+          '<td valign="top" style="padding:1.5px 0;font-family:' + FONT + ';font-size:' + sz + 'px;line-height:1.5;color:' + vc + ';">' + valHtml + '</td>' +
+          '</tr>';
       }
-      function metaRow(label, valHtml) {
-        return '<div style="font-size:12px;line-height:1.5;margin:1.5px 0;color:#475569;">' +
-          '<span style="color:#64748b;">' + htmlEsc(label) + '　</span>' + valHtml + '</div>';
+      function makeTable(rows) {
+        return '<table border="0" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;">' + rows.join('') + '</table>';
       }
       function detailRow(label, val) {
-        return '<div style="font-size:12px;line-height:1.5;margin:2px 0;color:#475569;">' +
+        return '<div style="font-family:' + FONT + ';font-size:12px;line-height:1.5;margin:2px 0;color:#475569;">' +
           '<span style="color:#64748b;">' + htmlEsc(label) + '：</span><b style="color:#1e293b;">' + hText(val) + '</b></div>';
       }
 
@@ -557,11 +659,35 @@
         return codes.every(function (c) { return c === '127.0.0.10' || c === '127.0.0.11'; });
       }
 
+      function extractCoords() {
+        var lat = null, lon = null;
+        if (nc && Array.isArray(nc.geo_sources)) {
+          for (var i = nc.geo_sources.length - 1; i >= 0; i--) {
+            var gs = nc.geo_sources[i];
+            if (gs && gs.lat != null && gs.lon != null && Number.isFinite(Number(gs.lat)) && Number.isFinite(Number(gs.lon))) {
+              lat = Number(gs.lat);
+              lon = Number(gs.lon);
+              if (gs.city || gs.region) break;
+            }
+          }
+        }
+        if ((lat === null || lon === null) && w && w.latitude != null && w.longitude != null) {
+          var wl = Number(w.latitude), wn = Number(w.longitude);
+          if (Number.isFinite(wl) && Number.isFinite(wn)) { lat = wl; lon = wn; }
+        }
+        if ((lat === null || lon === null) && pLoc && pLoc.latitude != null && pLoc.longitude != null) {
+          var pl = Number(pLoc.latitude), pn = Number(pLoc.longitude);
+          if (Number.isFinite(pl) && Number.isFinite(pn)) { lat = pl; lon = pn; }
+        }
+        if (lat === null || lon === null) return null;
+        return { lat: lat, lon: lon };
+      }
+
       var card = [];
-      card.push('<div style="font-family:-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;text-align:left;color:#1e293b;padding:2px 4px 6px;">');
+      card.push('<div style="font-family:' + FONT + ';font-size:13px;line-height:1.5;text-align:left;color:#1e293b;padding:2px 4px 6px;">');
 
       // 0. Header: Node meta + IP & Trust Score + Geo/ISP/ASN
-      card.push('<div style="font-size:12px;color:#64748b;margin:0 0 2px;">' + hText(node) + ' · ' + (isV6 ? 'IPv6' : 'IPv4') + ' · Kiki v1.2</div>');
+      card.push('<div style="font-size:12px;color:#64748b;margin:0 0 2px;">' + hText(node) + ' · ' + (isV6 ? 'IPv6' : 'IPv4') + ' · v1.2.1</div>');
 
       var scoreTagHtml = '';
       if (trustScore !== null) {
@@ -594,10 +720,10 @@
       // 1. Block 1: 基础画像
       card.push(DIVIDER);
       card.push(secTitle('基础画像'));
-
+      var profileRows = [];
       var opSuffix = (opType && opType !== '未知' && opType.toLowerCase() !== ipTag.toLowerCase())
         ? ' <span style="color:#64748b;">(' + htmlEsc(opType) + ')</span>' : '';
-      card.push(row('类型属性', '<b style="color:' + nativeColor + ';">' + htmlEsc(nativeLabel) + '</b> · <b style="color:' + ipTagColor + ';">' + htmlEsc(ipTag) + '</b>' + opSuffix));
+      profileRows.push(trRow('类型属性', '<b style="color:' + nativeColor + ';">' + htmlEsc(nativeLabel) + '</b> · <b style="color:' + ipTagColor + ';">' + htmlEsc(ipTag) + '</b>' + opSuffix));
 
       if (humanPct !== null) {
         var hBlocks = Math.round(humanPct / 10);
@@ -610,23 +736,25 @@
           '</span>';
         var pctHtml = ' <span style="font-size:12px;color:#334155;">人 <b style="color:#15803d;">' + humanPct.toFixed(1) + '%</b> / 机 <b style="color:#b91c1c;">' + botPct.toFixed(1) + '%</b>' +
           (humanIsEst ? ' <span style="color:#94a3b8;">(估)</span>' : '') + '</span>';
-        card.push(row('人机流量', barHtml + pctHtml));
+        profileRows.push(trRow('人机流量', barHtml + pctHtml));
       }
+      card.push(makeTable(profileRows));
 
       // 2. Block 2: 风险排查 (split into 3 crystal-clear rows: Proxy / Abuse 0-100 / DNSBL)
       card.push(DIVIDER);
       card.push(secTitle('风险排查'));
+      var riskRows = [];
 
       var proxyTriggered = [];
       if (fProxy === true) proxyTriggered.push('代理');
       if (fVpn === true) proxyTriggered.push('VPN');
       if (fTor === true) proxyTriggered.push('Tor');
       if (proxyTriggered.length) {
-        card.push(row('代理检测', '<b style="color:#b91c1c;">命中 ' + htmlEsc(proxyTriggered.join(' / ')) + '</b>'));
+        riskRows.push(trRow('代理检测', '<b style="color:#b91c1c;">命中 ' + htmlEsc(proxyTriggered.join(' / ')) + '</b>'));
       } else if (fProxy === false || fVpn === false || fTor === false) {
-        card.push(row('代理检测', '<b style="color:#15803d;">未检出</b> <span style="font-size:12px;color:#64748b;">(非代理/VPN/Tor)</span>'));
+        riskRows.push(trRow('代理检测', '<b style="color:#15803d;">未检出</b> <span style="font-size:12px;color:#64748b;">(非代理/VPN/Tor)</span>'));
       } else {
-        card.push(row('代理检测', '<span style="color:#64748b;">未知</span>'));
+        riskRows.push(trRow('代理检测', '<span style="color:#64748b;">未知</span>'));
       }
 
       var ncIntel = (nc && nc.intelligence) || {};
@@ -637,9 +765,9 @@
       var hpNum = Number(hpRaw);
       var repWarn = (Number.isFinite(hpNum) && hpNum > 0) ? ' · <b style="color:#b91c1c;">威胁库命中</b>' : '';
       if (abuseRisk) {
-        card.push(row('历史滥用', '<b style="color:' + abuseRisk.color + ';">风险 ' + abuseRisk.score + '/100（' + htmlEsc(abuseRisk.label) + '）</b>' + repWarn));
+        riskRows.push(trRow('历史滥用', '<b style="color:' + abuseRisk.color + ';">风险 ' + abuseRisk.score + '/100（' + htmlEsc(abuseRisk.label) + '）</b>' + repWarn));
       } else if (repWarn) {
-        card.push(row('历史滥用', '<b style="color:#b91c1c;">威胁库命中</b>'));
+        riskRows.push(trRow('历史滥用', '<b style="color:#b91c1c;">威胁库命中</b>'));
       }
 
       var pblNotes = [];
@@ -657,30 +785,56 @@
         var realCount = dnsblResults.length ? realHits.length : Number(dnsbl.listed || 0);
         if (realCount === 0) {
           var pblHint = pblNotes.length ? ' <span style="font-size:12px;color:#64748b;">(含家宽 PBL)</span>' : '';
-          card.push(row('黑名单库', '<b style="color:#15803d;">0/' + dnsbl.checked + ' 未命中</b>' + pblHint));
+          riskRows.push(trRow('黑名单库', '<b style="color:#15803d;">0/' + dnsbl.checked + ' 未命中</b>' + pblHint));
         } else {
           var hitEngines = realHits.map(function (x) { return x.engine; }).slice(0, 2).join('、');
-          card.push(row('黑名单库', '<b style="color:#b91c1c;">命中 ' + realCount + '/' + dnsbl.checked + '</b>' +
+          riskRows.push(trRow('黑名单库', '<b style="color:#b91c1c;">命中 ' + realCount + '/' + dnsbl.checked + '</b>' +
             (hitEngines ? ' <span style="font-size:12px;color:#b91c1c;">(' + htmlEsc(hitEngines) + ')</span>' : '')));
         }
       }
+      card.push(makeTable(riskRows));
 
-      // 3. Block 3: 场景适用（满分 10 分）
+      // 3. Block 3: 场景适用（满分 10 分）— pixel-perfect left alignment via table
       if (scenes) {
         card.push(DIVIDER);
         card.push(secTitle('场景适用（满分 10 分）'));
         function fmtScene(sObj) {
           return '<b style="color:' + sObj.color + ';">' + sObj.score + '/10 ' + htmlEsc(sObj.verdict) + '</b>';
         }
-        card.push('<div style="font-size:13px;line-height:1.55;margin:2px 0;color:#1e293b;">' +
-          '<span style="color:#64748b;">TikTok　　</span>' + fmtScene(scenes.tiktok) + '</div>');
-        card.push('<div style="font-size:13px;line-height:1.55;margin:2px 0;color:#1e293b;">' +
-          '<span style="color:#64748b;">社媒运营　</span>' + fmtScene(scenes.social) + '</div>');
-        card.push('<div style="font-size:13px;line-height:1.55;margin:2px 0;color:#1e293b;">' +
-          '<span style="color:#64748b;">AI 应用　 </span>' + fmtScene(scenes.ai) + '</div>');
+        card.push(makeTable([
+          trRow('TikTok', fmtScene(scenes.tiktok)),
+          trRow('社媒运营', fmtScene(scenes.social)),
+          trRow('AI 应用', fmtScene(scenes.ai))
+        ]));
       }
 
-      // 4. Block 4: 交叉与网段
+      // 4. Block 4: 链路与地理 (Local exit + Node entry + Coordinates + Cross-check + CIDR/RPKI)
+      var chainRows = [];
+      var localExit = (outcomes.local_exit && outcomes.local_exit.ok && outcomes.local_exit.data) ? outcomes.local_exit.data : null;
+      if (localExit && localExit.ip) {
+        var localTail = [localExit.place, localExit.isp].filter(Boolean).join(' · ');
+        chainRows.push(trRow('本地出口', '<b style="color:#1e293b;">' + htmlEsc(localExit.ip) + '</b>' +
+          (localTail ? ' · ' + htmlEsc(localTail) : ''), 12, '#475569'));
+      }
+
+      var nodeEntry = (outcomes.node_entry && outcomes.node_entry.ok && outcomes.node_entry.data) ? outcomes.node_entry.data : null;
+      if (nodeEntry && nodeEntry.ip) {
+        if (nodeEntry.sameAsLanding) {
+          chainRows.push(trRow('节点入口', '<b style="color:#1e293b;">' + htmlEsc(nodeEntry.ip) + '</b> · 同落地 IP', 12, '#475569'));
+        } else {
+          var entryTail = [nodeEntry.place, (nodeEntry.isp && nodeEntry.isp !== '未知') ? nodeEntry.isp : ''].filter(Boolean).join(' · ');
+          chainRows.push(trRow('节点入口', '<b style="color:#1e293b;">' + htmlEsc(nodeEntry.ip) + '</b>' +
+            (entryTail ? ' · ' + htmlEsc(entryTail) : ''), 12, '#475569'));
+        }
+      }
+
+      var coords = extractCoords();
+      if (coords) {
+        var lonLabel = (coords.lon >= 0 ? '东经 ' : '西经 ') + Math.abs(coords.lon).toFixed(4);
+        var latLabel = (coords.lat >= 0 ? '北纬 ' : '南纬 ') + Math.abs(coords.lat).toFixed(4);
+        chainRows.push(trRow('地理坐标', '<b style="color:#1e293b;">' + htmlEsc(lonLabel) + '</b> · <b style="color:#1e293b;">' + htmlEsc(latLabel) + '</b>', 12, '#475569'));
+      }
+
       var crossParts = [];
       if (pcRisk !== null) {
         var devNote = (devicesIp !== null && devicesIp > 0) ? (' (' + devicesIp + '台)') : '';
@@ -691,22 +845,24 @@
       }
       if (scamScore !== null) crossParts.push('Scamalytics <b style="color:#1e293b;">' + scamScore + '/100</b>');
       if (ipqsScore !== null) crossParts.push('IPQS <b style="color:#1e293b;">' + ipqsScore + '/100</b>');
+      if (crossParts.length) {
+        chainRows.push(trRow('多源交叉', crossParts.join(' · '), 12, '#475569'));
+      }
 
       var hasCidr = !!(cidr && cidr !== '未知');
-      if (crossParts.length || hasCidr) {
+      if (hasCidr) {
+        var rpkiSuffix = rpki === 'valid'
+          ? ' · <span style="color:#15803d;">RPKI 有效</span>'
+          : rpki === 'invalid'
+            ? ' · <b style="color:#b91c1c;">RPKI 无效</b>'
+            : '';
+        chainRows.push(trRow('归属网段', htmlEsc(cidr) + rpkiSuffix, 12, '#475569'));
+      }
+
+      if (chainRows.length) {
         card.push(DIVIDER);
-        card.push(secTitle('交叉与网段'));
-        if (crossParts.length) {
-          card.push(metaRow('多源交叉', crossParts.join(' · ')));
-        }
-        if (hasCidr) {
-          var rpkiSuffix = rpki === 'valid'
-            ? ' · <span style="color:#15803d;">RPKI 有效</span>'
-            : rpki === 'invalid'
-              ? ' · <b style="color:#b91c1c;">RPKI 无效</b>'
-              : '';
-          card.push(metaRow('归属网段', htmlEsc(cidr) + rpkiSuffix));
-        }
+        card.push(secTitle('链路与地理'));
+        card.push(makeTable(chainRows));
       }
 
       // 5. Block 5: 技术详情 (opt-in via show_details)
@@ -718,13 +874,14 @@
         if (rpki) card.push(detailRow('RPKI 状态', rpki));
         card.push(detailRow('出口来源', discovery.source));
         if (discovery.ipv6) card.push(detailRow('附加 IPv6', discovery.ipv6));
+        if (nodeEntry && nodeEntry.host && nodeEntry.host !== nodeEntry.ip) card.push(detailRow('入口域名', nodeEntry.host));
         if (nc && nc.abuser_score) card.push(detailRow('滥用原始分', nc.abuser_score));
         if (pblNotes.length) card.push(detailRow('家宽 PBL 策略', pblNotes.join('、')));
         if (nc && typeof nc.reddit_blocked === 'boolean') card.push(detailRow('Reddit 屏蔽', nc.reddit_blocked ? '是' : '否'));
         if (devicesSubnet !== null) card.push(detailRow('网段设备估算', devicesSubnet === 0 ? '返回 0（无可靠估算）' : devicesSubnet + ' 台'));
         if (discovery.warning) card.push(detailRow('IP 探针提示', discovery.warning));
         var errors = discovery.failed.slice();
-        ['netcoffee', 'nc_radar', 'nc_dnsbl', 'proxycheck', 'ippure', 'ipwho', 'ipapi', 'scamalytics', 'ipqs'].forEach(function (n) {
+        ['netcoffee', 'nc_radar', 'nc_dnsbl', 'local_exit', 'node_entry', 'proxycheck', 'ippure', 'ipwho', 'ipapi', 'scamalytics', 'ipqs'].forEach(function (n) {
           if (outcomes[n] && !outcomes[n].ok) errors.push(n + ': ' + outcomes[n].error);
         });
         if (errors.length) {
@@ -738,15 +895,15 @@
       card.push('</div>');
       finishHtml(card.join(''));
     }).catch(function (e) {
-      finish('Kiki版 · 检测错误', errorText(e));
+      finish('节点风险检测 · 检测错误', errorText(e));
     });
   }
 
   if (!node) {
-    finish('Kiki版 · 节点 IP 风险', '请在 Loon 节点列表长按具体节点运行检测。');
+    finish('节点风险检测', '请在 Loon 节点列表长按具体节点运行检测。');
     return;
   }
   exitIP().then(examine).catch(function (e) {
-    finish('Kiki版 · 出口探测失败', '节点：' + node + '\n' + String((e && e.message) || e).slice(0, 850));
+    finish('节点风险检测 · 出口探测失败', '节点：' + node + '\n' + String((e && e.message) || e).slice(0, 850));
   });
 })();
