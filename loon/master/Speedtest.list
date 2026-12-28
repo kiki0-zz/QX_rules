@@ -1,7 +1,7 @@
 # NAME: Speedtest
 # AUTHOR: kiki
-# UPDATED: 2026-12-27
-# TOTAL: 12
+# UPDATED: 2026-12-28
+# TOTAL: 11
 # Ookla + IP checks + FAST + Cloudflare Speed Test
 # Put this subscription above overlapping remote rules; local/plugin rules have higher priority.
 # FAST shares Netflix OCA hosts; other traffic to those hosts can also match.
@@ -23,7 +23,6 @@ DOMAIN-SUFFIX,ping0.cc
 DOMAIN-SUFFIX,fast.com
 DOMAIN-SUFFIX,oca.nflxvideo.net
 
-# Cloudflare Speed Test (including h3, parallel test hosts, and WebRTC STUN)
-# Shared challenges.cloudflare.com / static.cloudflareinsights.com stay in app rules (e.g. Chatgpt.list)
+# Cloudflare Speed Test (including h3 and parallel test hosts)
+# Shared challenges.cloudflare.com / static.cloudflareinsights.com / stun.cloudflare.com live in Cloudflare.list
 DOMAIN-SUFFIX,speed.cloudflare.com
-DOMAIN,stun.cloudflare.com

@@ -1,10 +1,10 @@
 # NAME: Cloudflare
 # AUTHOR: kiki
-# UPDATED: 2026-12-26
-# TOTAL: 55
+# UPDATED: 2026-12-28
+# TOTAL: 58
 # Sources: https://developers.cloudflare.com/api/ ; https://developers.cloudflare.com/tunnel/configuration/
-# Control-plane routing only: no blanket cloudflare.com or cloudflareinsights.com, no workers.dev/pages.dev or Cloudflare IP/ASN.
-# challenges.cloudflare.com and static.cloudflareinsights.com intentionally left to app rules or fallback. Shared validation cannot be attributed to an app by hostname alone.
+# Control-plane routing plus shared Turnstile/insights/STUN hosts (no blanket cloudflare.com or cloudflareinsights.com, no workers.dev/pages.dev or Cloudflare IP/ASN).
+# challenges.cloudflare.com, static.cloudflareinsights.com, and stun.cloudflare.com are consolidated here so they share one Cloudflare policy instead of splitting across app or speedtest groups.
 # speed.cloudflare.com intentionally left to Speedtest rules.
 
 DOMAIN-SUFFIX,cloudflare.net
@@ -62,3 +62,8 @@ DOMAIN,one.cloudflare.com
 DOMAIN,cp.cloudflare.com
 DOMAIN,update.cloudflare.com
 DOMAIN-SUFFIX,r2.cloudflarestorage.com
+
+# Shared Turnstile / insights / STUN
+DOMAIN,challenges.cloudflare.com
+DOMAIN,static.cloudflareinsights.com
+DOMAIN,stun.cloudflare.com

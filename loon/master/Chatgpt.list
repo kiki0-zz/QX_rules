@@ -1,10 +1,10 @@
 # NAME: ChatGPT
 # AUTHOR: kiki
-# UPDATED: 2026-12-02
-# TOTAL: 48
+# UPDATED: 2026-12-28
+# TOTAL: 46
 # Official source: https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps
 # Core OpenAI suffixes cover WebSocket hosts including ws.chatgpt.com; allow TCP 443 and UDP proxy for Voice when supported.
-# Third-party shared domains narrowed to service hosts where known. Cloudflare challenge is shared: align AI policy selections if needed.
+# Third-party shared domains narrowed to service hosts where known. Shared Cloudflare challenge/insights/STUN hosts live in Cloudflare.list.
 
 DOMAIN-SUFFIX,chatgpt.com
 DOMAIN-SUFFIX,openai.com
@@ -19,9 +19,7 @@ DOMAIN,forwarder.workos.com
 DOMAIN,setup.workos.com
 DOMAIN,images.workoscdn.com
 DOMAIN,workos.imgix.net
-DOMAIN,challenges.cloudflare.com
 DOMAIN,chat.openai.com.cdn.cloudflare.net
-DOMAIN,static.cloudflareinsights.com
 DOMAIN-SUFFIX,openaimerge.com
 DOMAIN-SUFFIX,openaiapi-site.azureedge.net
 DOMAIN-SUFFIX,openaicom.imgix.net
