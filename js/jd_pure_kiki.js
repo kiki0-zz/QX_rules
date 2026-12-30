@@ -1,12 +1,14 @@
 /**
- * 京东去广告 v1.0.5（Option A 修复版）
- * Dual-phase Loon script based on JD iOS 16.2.0 live captures (306-309):
+ * 京东去广告 v1.0.6（精修版）
+ * Dual-phase Loon script based on JD iOS 16.2.0 live captures (306-310):
  * - http-request: instant local mock for ad/splash/discovery/aigc_dongdong and
  *   non-home recommend feeds (uniformRecommend, 0, 6), while allowing home feeds
  *   (uniformRecommend9/9c) and stripping `dcb` headers on `welcomeHome`.
- * - http-response: keep MyJD equityFloor_v26 & 京东服务 cardInfo intact to avoid
- *   Taro grey-dog placeholders; keep home recommend & normal hybrid floors intact
- *   to prevent dead offline fallback SKUs.
+ * - http-response: explicitly disable aiJoy/tnConfig to overwrite JD cache;
+ *   drop welcomeHome DSP/promo hybrid floors (12074/13849/12629/RHC015/N26002);
+ *   strip non-product insert cards & icon618 promo stickers from
+ *   uniformRecommend9/9c while keeping all normal product SKUs (incl. source=1);
+ *   keep MyJD equityFloor_v26 & 京东服务 cardInfo intact (zero placeholders).
  * Maintainer: https://github.com/kiki0-zz/QX_rules
  */
 'use strict';
@@ -121,12 +123,28 @@
         }
       }
     }
-    if (r.aiJoy != null) {
-      delete r.aiJoy;
+    // 显式写入失效对象覆盖本地旧缓存（避免 delete 后 JD 保留旧 aiJoy / tnConfig）
+    if (!r.aiJoy || r.aiJoy.type !== '' || r.aiJoy.supportedVersion !== '99.9.9-99.9.9') {
+      r.aiJoy = {
+        joyIcon: '',
+        joyIconDark: '',
+        joyIcon2: '',
+        joyIcon2Dark: '',
+        lottieMaterial: '',
+        lottieMaterialDark: '',
+        type: '',
+        openType: 0,
+        aiChatOpenUrl: '',
+        name: '',
+        startTime: '',
+        endTime: '',
+        supportedVersion: '99.9.9-99.9.9',
+        occupySpace: 0
+      };
       changed = true;
     }
-    if (r.tnConfig != null) {
-      delete r.tnConfig;
+    if (!r.tnConfig || Object.keys(r.tnConfig).length > 0) {
+      r.tnConfig = {};
       changed = true;
     }
     $done(changed ? { body: JSON.stringify(obj) } : {});
@@ -287,17 +305,31 @@
       }
     }
     if (Array.isArray(obj.floorList)) {
-      // 保留 recommend 与常规 hybrid（国家补贴/品质生活/9.9包邮），仅移除大促红横幅(13849/惊喜红包)与直播(live/12629)
+      // 保留 recommend 与常规 hybrid（国家补贴/品质生活/9.9包邮），移除大促红横幅(13849/N26002/惊喜红包)、DSP 轮播广告(12074/RHC015/ccc-x.jd.com/dsp/)与直播(live/12629)
       var wn = obj.floorList.length;
       obj.floorList = obj.floorList.filter(function (f) {
         if (!f) return false;
         if (DROP_FLOORS.indexOf(f.type) >= 0) return false;
         if (f.asyncBiz === 'live' || Number(f.floorId) === 12629) return false;
-        if (Number(f.floorId) === 13849) return false;
+        if (Number(f.floorId) === 13849 || Number(f.floorId) === 12074) return false;
         if (f.type === 'hybrid' && f.content) {
+          var sub = f.content.subFloors;
+          var hasRhcdn = false;
+          var hasShowName = false;
+          if (Array.isArray(sub)) {
+            for (var si = 0; si < sub.length; si++) {
+              var sf = sub[si];
+              if (!sf) continue;
+              var stpl = sf.tpl || '';
+              if (stpl === 'RHC015' || stpl === 'N26002') return false;
+              if (stpl.indexOf('RHCDN') === 0) hasRhcdn = true;
+              if (Array.isArray(sf.data) && sf.data[0] && sf.data[0].showName) hasShowName = true;
+            }
+          }
           var cs = '';
           try { cs = JSON.stringify(f.content); } catch (e) {}
           if (cs.indexOf('惊喜红包') >= 0 || cs.indexOf('"outBanner"') >= 0) return false;
+          if (!hasRhcdn && !hasShowName && cs.indexOf('ccc-x.jd.com/dsp/') >= 0) return false;
         }
         return true;
       });
@@ -314,6 +346,24 @@
           }
         }
       }
+    }
+    $done(changed ? { body: JSON.stringify(obj) } : {});
+    return;
+  }
+
+  // 8) 首页商品瀑布流精修：仅移除非商品插卡（推广 2025/直播 3505/问卷 4596）与「新年购物季」红角标，保留全部正常商品（含竞价有货商品）
+  if ((fid === 'uniformRecommend9' || fid === 'uniformRecommend9c') && obj && Array.isArray(obj.wareInfoList)) {
+    var wl = obj.wareInfoList.length;
+    obj.wareInfoList = obj.wareInfoList.filter(function (item) {
+      if (!item || typeof item !== 'object') return false;
+      return item.itemType === 0 || item.itemType === '0';
+    });
+    if (obj.wareInfoList.length !== wl) changed = true;
+    for (var wi9 = 0; wi9 < obj.wareInfoList.length; wi9++) {
+      var it = obj.wareInfoList[wi9];
+      if (it.icon618) { delete it.icon618; changed = true; }
+      if (it.icon618Type != null && String(it.icon618Type) !== '0') { it.icon618Type = '0'; changed = true; }
+      if (it.tagContentABL) { delete it.tagContentABL; changed = true; }
     }
     $done(changed ? { body: JSON.stringify(obj) } : {});
     return;
