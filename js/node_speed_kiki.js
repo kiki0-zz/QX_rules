@@ -1,5 +1,5 @@
 /**
- * 节点测速 v1.0.0
+ * 节点测速 v1.0.1
  * Loon Generic script; long-press a node and run. Measures real download
  * throughput pinned to that node via $httpClient node parameter.
  * mode=single: 1 connection; mode=multi: N concurrent connections.
@@ -18,7 +18,8 @@
     else { try { conf = JSON.parse($argument); } catch (e) { conf = {}; } }
   }
   if (!node && typeof conf.node === 'string') node = conf.node.trim();
-  var mode = conf.mode === 'multi' ? 'multi' : 'single';
+  var scriptName = (typeof $script !== 'undefined' && $script && $script.name) || '';
+  var mode = (conf.mode === 'multi' || scriptName.indexOf('多线程') >= 0) ? 'multi' : 'single';
   var sizeMB = Number(conf.size_mb) > 0 ? Number(conf.size_mb) : 25;
   var conns = mode === 'multi' ? Math.max(2, Math.min(8, Number(conf.conns) || 4)) : 1;
   var done = false;
@@ -68,5 +69,8 @@
     finish('节点测速 · ' + label, lines.join('\n'));
   }
 
+  try {
+    $notification.post('节点测速', node, (mode === 'multi' ? '多线程 ×' + conns : '单线程') + '测速中，约需几秒…');
+  } catch (e) {}
   for (var i = 0; i < conns; i++) one();
 })();
