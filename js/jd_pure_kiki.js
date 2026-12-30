@@ -1,5 +1,5 @@
 /**
- * 京东去广告 v1.0.7（精修版）
+ * 京东去广告 v1.0.8（精修版）
  * Dual-phase Loon script based on JD iOS 16.2.0 live captures (306-310):
  * - http-request: instant local mock for ad/splash/discovery/aigc_dongdong and
  *   non-home recommend feeds (uniformRecommend, 0, 6), while allowing home feeds
@@ -7,8 +7,9 @@
  * - http-response: explicitly disable aiJoy/tnConfig & switch to docked flat tab bar
  *   (navType/nextNavType=0, clear blurConfig); drop welcomeHome DSP/promo/9.9包邮
  *   hybrid floors (12074/13849/12629/13766/RHC015/N26002/RHCDN069); strip
- *   non-product insert cards & icon618 stickers from uniformRecommend9/9c; keep
- *   MyJD equityFloor_v26 & 京东服务 cardInfo intact (zero placeholders).
+ *   non-product insert cards & icon618 stickers from uniformRecommend9/9c; drop
+ *   only bigSaleFloor in MyJD equityFloor_v26 while keeping other sub-fields &
+ *   京东服务 cardInfo intact.
  * Maintainer: https://github.com/kiki0-zz/QX_rules
  */
 'use strict';
@@ -178,8 +179,9 @@
           changed = true;
         }
       } else if (fl.refId === 'equityFloor_v26' && fl.data.tnData) {
-        // 选项 A：保留资产栏子字段避免 Taro 模板渲染灰狗头/孤立箭头/空灰条，仅清角标红点
+        // 仅移除中间大促红横幅 bigSaleFloor（模板条件为 bigSaleFloor && styleType）；保留其余子字段避免灰狗头与孤立箭头
         var etd = fl.data.tnData;
+        if (etd.bigSaleFloor != null) { delete etd.bigSaleFloor; changed = true; }
         if (Array.isArray(etd.redDotList) && etd.redDotList.length) { etd.redDotList = []; changed = true; }
       } else if (fl.refId === 'threeInOneFloor_v26' && fl.data.tnData && Array.isArray(fl.data.tnData.nodes)) {
         var nodes = fl.data.tnData.nodes;
