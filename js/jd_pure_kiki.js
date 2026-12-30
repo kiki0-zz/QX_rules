@@ -1,10 +1,11 @@
 /**
- * 京东去广告 v1.0.3（档位 2 · 极简极致版）
- * Dual-phase Loon script based on JD iOS 16.2.0 live captures:
- * - http-request: instant local mock for ad/splash/recommend/discovery endpoints
- *   and strip `dcb` compression dictionary headers on `welcomeHome`.
- * - http-response: surgical cleanup for bottom tab bar (remove 逛 & 东东 aiJoy),
- *   MyJD, Messages, Cart, Search, SecondFloor, and Home floors.
+ * 京东去广告 v1.0.4（档位 2 · 极简极致版）
+ * Dual-phase Loon script based on JD iOS 16.2.0 live captures (306-309):
+ * - http-request: instant local mock for ad/splash/recommend/discovery/aigc_dongdong
+ *   endpoints and strip `dcb` compression dictionary headers on `welcomeHome`.
+ * - http-response: surgical cleanup for bottom tab bar (remove 逛 from both
+ *   navigationOrder and modeMap.*.navigationAll, remove 东东 aiJoy & tnConfig),
+ *   minimalist welcomeHome, MyJD, Messages, Cart, Search, and SecondFloor.
  * Maintainer: https://github.com/kiki0-zz/QX_rules
  */
 'use strict';
@@ -70,6 +71,10 @@
       mockJson({ code: 0, data: { pageConfig: [] } });
       return;
     }
+    if (fid.indexOf('aigc_dongdong') === 0) {
+      mockJson({ code: 0, data: {} });
+      return;
+    }
     mockJson({ code: '0' });
     return;
   }
@@ -87,7 +92,7 @@
   try { obj = JSON.parse(body); } catch (e) { $done({}); return; }
   var changed = false;
 
-  // 1) 底部导航栏去「逛」tab + 全局移除「东东」悬浮球 aiJoy
+  // 1) 底部导航栏去「逛」tab（navigationOrder + modeMap.*.navigationAll）+ 全局移除「东东/AI」悬浮球
   if (fid === 'readCustomSurfaceList' && obj && obj.result && typeof obj.result === 'object') {
     var r = obj.result;
     if (typeof r.navigationOrder === 'string' && /(?:^|,)find(?:,|$)/.test(r.navigationOrder)) {
@@ -97,8 +102,30 @@
         .join(',');
       changed = true;
     }
+    if (r.modeMap && typeof r.modeMap === 'object') {
+      var modeKeys = ['normal', 'dark'];
+      for (var mk = 0; mk < modeKeys.length; mk++) {
+        var modeObj = r.modeMap[modeKeys[mk]];
+        if (!modeObj || typeof modeObj !== 'object') continue;
+        var navArrays = ['navigationAll', 'navigation'];
+        for (var na = 0; na < navArrays.length; na++) {
+          var arr = modeObj[navArrays[na]];
+          if (Array.isArray(arr) && arr.length) {
+            var alen = arr.length;
+            modeObj[navArrays[na]] = arr.filter(function (item) {
+              return !item || (item.functionId !== 'find' && item.lableName !== '逛' && item.cutLabelName !== '逛');
+            });
+            if (modeObj[navArrays[na]].length !== alen) changed = true;
+          }
+        }
+      }
+    }
     if (r.aiJoy != null) {
       delete r.aiJoy;
+      changed = true;
+    }
+    if (r.tnConfig != null) {
+      delete r.tnConfig;
       changed = true;
     }
     $done(changed ? { body: JSON.stringify(obj) } : {});
@@ -238,7 +265,7 @@
     return;
   }
 
-  // 7) 首页 / 通用楼层净化（welcomeHome 剥离 dcb 后可命中）
+  // 7) 首页极简净化（welcomeHome 剥离 dcb 后命中）
   var DROP_FLOORS = [
     'bottomXview',
     'float',
@@ -248,6 +275,56 @@
     'topRotate',
     'tabBarAtmosphere'
   ];
+
+  if (fid === 'welcomeHome' && obj && typeof obj === 'object') {
+    if (obj.promotionTabs != null) { delete obj.promotionTabs; changed = true; }
+    if (Array.isArray(obj.webViewFloorList) && obj.webViewFloorList.length) { obj.webViewFloorList = []; changed = true; }
+    if (Array.isArray(obj.futureFloorList) && obj.futureFloorList.length) { obj.futureFloorList = []; changed = true; }
+    if (obj.pullRecommend) { obj.pullRecommend = 0; changed = true; }
+    if (obj.pullBubble) { obj.pullBubble = 0; changed = true; }
+    if (obj.backXViewSwitch) { obj.backXViewSwitch = 0; changed = true; }
+    if (obj.bannerInfo) { delete obj.bannerInfo; changed = true; }
+    if (obj.homeConfig && typeof obj.homeConfig === 'object') {
+      var hc = obj.homeConfig;
+      var hcZero = ['topXview', 'forceBackXView', 'popASwitch', 'xViewGuideFirst'];
+      for (var hz = 0; hz < hcZero.length; hz++) {
+        if (hc[hcZero[hz]]) { hc[hcZero[hz]] = 0; changed = true; }
+      }
+      var hcEmpty = ['guideMarketingImg', 'secPullMarketingImg'];
+      for (var he = 0; he < hcEmpty.length; he++) {
+        if (hc[hcEmpty[he]]) { hc[hcEmpty[he]] = ''; changed = true; }
+      }
+      if (Array.isArray(hc.preLoadLottieUrls) && hc.preLoadLottieUrls.length) {
+        hc.preLoadLottieUrls = [];
+        changed = true;
+      }
+    }
+    if (Array.isArray(obj.floorList)) {
+      var whDrop = DROP_FLOORS.concat(['hybrid', 'recommend']);
+      var wn = obj.floorList.length;
+      obj.floorList = obj.floorList.filter(function (f) {
+        if (!f) return false;
+        if (whDrop.indexOf(f.type) >= 0) return false;
+        if (f.asyncBiz === 'live') return false;
+        return true;
+      });
+      if (obj.floorList.length !== wn) changed = true;
+      for (var wi = 0; wi < obj.floorList.length; wi++) {
+        var wfl = obj.floorList[wi];
+        if (wfl && wfl.type === 'dynamicIcon' && wfl.content && Array.isArray(wfl.content.data)) {
+          for (var di = 0; di < wfl.content.data.length; di++) {
+            var ic = wfl.content.data[di];
+            if (!ic || typeof ic !== 'object') continue;
+            if (Array.isArray(ic.labelText) && ic.labelText.length) { ic.labelText = []; changed = true; }
+            if (ic.redControl) { ic.redControl = 0; changed = true; }
+            if (ic.tagtype) { ic.tagtype = 0; changed = true; }
+          }
+        }
+      }
+    }
+    $done(changed ? { body: JSON.stringify(obj) } : {});
+    return;
+  }
 
   function clean(o) {
     if (!o || typeof o !== 'object') return;
@@ -266,7 +343,7 @@
     }
   }
 
-  if (['welcomeHome', 'deliverLayer', 'basicConfig'].indexOf(fid) >= 0) {
+  if (['deliverLayer', 'basicConfig'].indexOf(fid) >= 0) {
     clean(obj);
   }
   $done(changed ? { body: JSON.stringify(obj) } : {});

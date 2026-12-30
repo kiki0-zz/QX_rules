@@ -1,5 +1,5 @@
 #!name = 京东去广告@kiki
-#!desc=v1.0.3 极简极致全面去广告版（基于 JD 16.2.0 实机抓包）：去开屏、逛 Tab、东东悬浮球、XView/弹窗动效、我的大促横幅/互动游戏/右侧浮标/底部推荐、消息优惠与底部推荐、购物车充购物卡与猜你喜欢、搜索热词与热榜；去 welcomeHome dcb 压缩并拦 HTTPDNS/QUIC/非 HTTPS 443。需 MITM。
+#!desc=v1.0.4 极简极致全面去广告完成版（JD 16.2.0 实机抓包）：开屏、底栏「逛」Tab、东东/AI 悬浮球、首页全部活动胶囊/大促/9.9/补贴/直播/推荐楼层与金刚区角标、我的大促/互动游戏/浮标/底部推荐、消息优惠与底部推荐、购物车充购物卡与猜你喜欢、搜索热词与热榜。需 MITM。
 #!author=kiki0-zz
 #!tag=去广告,京东
 #!system=iOS
@@ -10,7 +10,7 @@
 
 # Kiki 的京东去广告插件（档位 2 · 极简极致版），基于 2026-12-30 京东 16.2.0 实机抓包。
 # 1) 拦截 api.m.jd.com 非 HTTPS 的 443 私有 TCP 长连接，迫使其回退标准 HTTPS 进 MITM。
-# 2) 纯广告/推荐/弹窗/开屏/逛信息流在 http-request 阶段本地秒回空数据，零流量且防并发超时。
+# 2) 纯广告/推荐/弹窗/开屏/逛信息流/AI 东东接口在 http-request 阶段本地秒回空数据，零流量且防并发超时。
 # 3) welcomeHome 请求去掉 dcb 压缩字典头，确保响应可被 Loon 解压清理。
 # 4) 仅对底栏/我的/消息/购物车/搜索/首页等少量接口挂载 http-response 精准清理，不动下单/支付/订单/登录/比价。
 # 勿与可莉 JD_remove_ads.lpx 等其他京东去广告插件同时启用（可保留 JD_Price.lpx）。
@@ -25,14 +25,15 @@ AND,((DOMAIN-SUFFIX,360buyimg.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN,api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
 
 [Script]
-# 请求阶段秒回：开屏、推荐流、弹窗配置、逛信息流、角标/气泡/投放策略 + 剥离 welcomeHome 的 dcb 压缩头
-http-request ^https?:\/\/api\.m\.jd\.com\/(?:client\.action)?\?(?:.*&)?functionId=(?:start|welcomeHome|uniformRecommend\w*|xview2Config|queryMaterialAdverts|getBubbleInfo|getBubbleFrequencyRuleInfo|cornerCarousel|babelGetGuideTips|queryPagePopWindow|cartRecommender|cartCouponRecommendGoods|intelligentRecommendSku|obtainGrowingInfo|recommendShop|searchBoxWord|stationPullService\w*|getWidgetV1052|content_feedsStream|jdDiscoveryFloorWithList|resources_delivery|smart_delivery_strategy|ddMarketingColorApi)(?:&|$) script-path=https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/js/jd_pure_kiki.js, requires-body=false, timeout=5, tag=京东请求秒回@kiki
+# 请求阶段秒回：开屏、推荐流、弹窗配置、逛信息流、AI 东东、角标/气泡/投放策略 + 剥离 welcomeHome 的 dcb 压缩头
+http-request ^https?:\/\/api\.m\.jd\.com\/(?:client\.action)?\?(?:.*&)?functionId=(?:start|welcomeHome|uniformRecommend\w*|xview2Config|queryMaterialAdverts|getBubbleInfo|getBubbleFrequencyRuleInfo|cornerCarousel|babelGetGuideTips|queryPagePopWindow|cartRecommender|cartCouponRecommendGoods|intelligentRecommendSku|obtainGrowingInfo|recommendShop|searchBoxWord|stationPullService\w*|getWidgetV1052|content_feedsStream|jdDiscoveryFloorWithList|resources_delivery|smart_delivery_strategy|ddMarketingColorApi|aigc_dongdong\w*)(?:&|$) script-path=https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/js/jd_pure_kiki.js, requires-body=false, timeout=5, tag=京东请求秒回@kiki
 # 响应阶段精修：仅针对底栏/东东悬浮球、我的、消息、购物车、搜索、二楼、首页与基础配置（含根路径 / H5 请求）
 http-response ^https?:\/\/api\.m\.jd\.com\/(?:(?:client\.action)?\?(?:.*&)?functionId=(?:readCustomSurfaceList|personinfoBusiness|cart|queryMessagesV1326|hotWords|hotSearchTerms|welcomeHome|secondFloor|deliverLayer|basicConfig)(?:&|$)|$) script-path=https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/js/jd_pure_kiki.js, requires-body=true, timeout=10, tag=京东响应净化@kiki
 
 [Rewrite]
-# 广告交换平台实时竞价开屏
+# 广告交换平台实时竞价开屏与 DSP 广告点击/曝光
 ^https?:\/\/(bdsp-x|dsp-x)\.jd\.com\/adx\/ reject-dict
+^https?:\/\/ccc-x\.jd\.com\/dsp\/ reject-dict
 # 开屏大图（精确匹配常见 iPhone 竖屏尺寸，勿通配 360buyimg 以免误伤商品图）
 ^https?:\/\/m\.360buyimg\.com\/mobilecms\/s(?:1125x2436|1170x2532|1179x2556|1206x2622|1242x2688|1284x2778|1290x2796|1320x2868)_jfs reject-200
 # XView 营销弹窗/浮层模板 JSON
@@ -51,4 +52,4 @@ http-response ^https?:\/\/api\.m\.jd\.com\/(?:(?:client\.action)?\?(?:.*&)?funct
 ^https?:\/\/api\.m\.jd\.com\/\?loginType=11 reject-dict
 
 [MITM]
-hostname = api.m.jd.com, m.360buyimg.com, storage.360buyimg.com, storage.jd.com, bdsp-x.jd.com, dsp-x.jd.com, sh.jd.com
+hostname = api.m.jd.com, m.360buyimg.com, storage.360buyimg.com, storage.jd.com, bdsp-x.jd.com, dsp-x.jd.com, ccc-x.jd.com, sh.jd.com
