@@ -1,5 +1,5 @@
 #!name = 京东去广告@kiki
-#!desc=v1.0.6 精修版：新增拦截首页 12074/DSP 轮播广告楼层（京东新品 新年焕新），净化 uniformRecommend9/9c 瀑布流非商品插卡（推广/直播/问卷）与「新年购物季」红角标，显式覆盖失效 aiJoy/tnConfig 并拦截东东悬浮球资源包与图标；保留首页正常有货商品与「我的」零留白排版。需 MITM。
+#!desc=v1.0.7 精修版：新增移除首页「9.9包邮」（13766）使顶部保持双列对齐；将底栏切回贴边平底栏（navType/nextNavType=0、清空玻璃 blurConfig）以消除 AI 东东悬浮球；保留首页正常有货商品与「我的」零留白排版。需 MITM。
 #!author=kiki0-zz
 #!tag=去广告,京东
 #!system=iOS
@@ -12,8 +12,8 @@
 # 1) 拦截 api.m.jd.com 非 HTTPS 的 443 私有 TCP 长连接，迫使其回退标准 HTTPS 进 MITM。
 # 2) 纯广告/弹窗/开屏/逛信息流/AI 东东及非首页推荐流（消息/购物车/我的）在 http-request 阶段本地秒回空数据。
 # 3) 放行首页商品推荐（uniformRecommend9/9c）避免触发离线无货兜底，并在响应阶段移除非商品插卡与「新年购物季」红角标。
-# 4) welcomeHome 请求去掉 dcb 压缩字典头，确保响应可被 Loon 解压并过滤 12074/13849/12629/DSP 广告楼层。
-# 5) 不动下单/支付/订单/登录/比价；勿与可莉 JD_remove_ads.lpx 同时启用（可保留 JD_Price.lpx）。
+# 4) welcomeHome 请求去掉 dcb 压缩字典头，过滤 12074/13849/12629/13766(9.9包邮)/DSP 广告楼层，仅留国家补贴与品质生活双列对齐。
+# 5) readCustomSurfaceList 显式禁用 aiJoy/tnConfig，并切回贴边平底栏（navType/nextNavType=0、清空 blurConfig）；不动下单/支付/订单/登录/比价；勿与可莉 JD_remove_ads.lpx 同时启用（可保留 JD_Price.lpx）。
 
 [Rule]
 # 拦截京东 HTTPDNS，避免绕过规则与 MITM

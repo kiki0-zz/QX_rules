@@ -35,7 +35,7 @@ Loon 分流规则、去广告与功能插件集合，由 [@kiki](https://github.
 | Meta分流@kiki | Meta / Muse 分流：Muse App、网页、Meta 登录统一代理 | 不需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/Muse_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Muse_Kiki.plugin) |
 | 节点IP风险检测@kiki | 集成 Net.Coffee 风险评分、历史滥用分、场景适用、黑名单、入口/落地链路与地理坐标，长按节点触发 | 不需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/IPRisk_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/IPRisk_Kiki.plugin) |
 | 节点测速@kiki | 长按节点测单线程/多线程真实下载速度，不用切换策略组 | 不需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/NodeSpeed_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/NodeSpeed_Kiki.plugin) |
-| 京东去广告@kiki | 去开屏、东东/AI 悬浮球、活动胶囊/DSP 轮播卡/大促红横幅/直播/角标、首页瀑布流非商品插卡与红角标、我的弹窗/浮标/游戏/底部推荐、消息优惠与推荐、购物车与搜索冗余（保留首页正常商品与我的零留白排版） | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/JD_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/JD_Kiki.plugin) |
+| 京东去广告@kiki | 去开屏、东东/AI 悬浮球（切贴边平底栏）、活动胶囊/DSP 轮播卡/大促红横幅/直播/9.9包邮/角标、首页瀑布流非商品插卡与红角标、我的弹窗/浮标/游戏/底部推荐、消息优惠与推荐、购物车与搜索冗余（保留首页双列对齐与我的零留白） | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/JD_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/JD_Kiki.plugin) |
 | PTZone移动版@kiki | PTZone iPhone 移动端适配 | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/PTZone-Mobile.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/PTZone-Mobile.plugin) |
 
 安装提示：

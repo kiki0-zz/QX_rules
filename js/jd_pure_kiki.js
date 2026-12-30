@@ -1,14 +1,14 @@
 /**
- * 京东去广告 v1.0.6（精修版）
+ * 京东去广告 v1.0.7（精修版）
  * Dual-phase Loon script based on JD iOS 16.2.0 live captures (306-310):
  * - http-request: instant local mock for ad/splash/discovery/aigc_dongdong and
  *   non-home recommend feeds (uniformRecommend, 0, 6), while allowing home feeds
  *   (uniformRecommend9/9c) and stripping `dcb` headers on `welcomeHome`.
- * - http-response: explicitly disable aiJoy/tnConfig to overwrite JD cache;
- *   drop welcomeHome DSP/promo hybrid floors (12074/13849/12629/RHC015/N26002);
- *   strip non-product insert cards & icon618 promo stickers from
- *   uniformRecommend9/9c while keeping all normal product SKUs (incl. source=1);
- *   keep MyJD equityFloor_v26 & 京东服务 cardInfo intact (zero placeholders).
+ * - http-response: explicitly disable aiJoy/tnConfig & switch to docked flat tab bar
+ *   (navType/nextNavType=0, clear blurConfig); drop welcomeHome DSP/promo/9.9包邮
+ *   hybrid floors (12074/13849/12629/13766/RHC015/N26002/RHCDN069); strip
+ *   non-product insert cards & icon618 stickers from uniformRecommend9/9c; keep
+ *   MyJD equityFloor_v26 & 京东服务 cardInfo intact (zero placeholders).
  * Maintainer: https://github.com/kiki0-zz/QX_rules
  */
 'use strict';
@@ -147,6 +147,10 @@
       r.tnConfig = {};
       changed = true;
     }
+    // 切回贴边平底栏（关闭悬浮玻璃胶囊 navType=1，避免附带挂载 AI 东东悬浮球）
+    if (r.navType !== 0) { r.navType = 0; changed = true; }
+    if (r.nextNavType !== 0) { r.nextNavType = 0; changed = true; }
+    if (r.blurConfig && Object.keys(r.blurConfig).length > 0) { r.blurConfig = {}; changed = true; }
     $done(changed ? { body: JSON.stringify(obj) } : {});
     return;
   }
@@ -305,13 +309,13 @@
       }
     }
     if (Array.isArray(obj.floorList)) {
-      // 保留 recommend 与常规 hybrid（国家补贴/品质生活/9.9包邮），移除大促红横幅(13849/N26002/惊喜红包)、DSP 轮播广告(12074/RHC015/ccc-x.jd.com/dsp/)与直播(live/12629)
+      // 保留 recommend 与常规双列 hybrid（国家补贴 12423 / 品质生活 12538），移除 9.9包邮(13766/RHCDN069)、大促红横幅(13849/N26002/惊喜红包)、DSP 轮播广告(12074/RHC015/ccc-x.jd.com/dsp/)与直播(live/12629)
       var wn = obj.floorList.length;
       obj.floorList = obj.floorList.filter(function (f) {
         if (!f) return false;
         if (DROP_FLOORS.indexOf(f.type) >= 0) return false;
         if (f.asyncBiz === 'live' || Number(f.floorId) === 12629) return false;
-        if (Number(f.floorId) === 13849 || Number(f.floorId) === 12074) return false;
+        if (Number(f.floorId) === 13849 || Number(f.floorId) === 12074 || Number(f.floorId) === 13766) return false;
         if (f.type === 'hybrid' && f.content) {
           var sub = f.content.subFloors;
           var hasRhcdn = false;
@@ -321,9 +325,11 @@
               var sf = sub[si];
               if (!sf) continue;
               var stpl = sf.tpl || '';
-              if (stpl === 'RHC015' || stpl === 'N26002') return false;
+              if (stpl === 'RHC015' || stpl === 'N26002' || stpl === 'RHCDN069') return false;
+              var sName = Array.isArray(sf.data) && sf.data[0] && sf.data[0].showName;
+              if (sName === '9.9包邮') return false;
               if (stpl.indexOf('RHCDN') === 0) hasRhcdn = true;
-              if (Array.isArray(sf.data) && sf.data[0] && sf.data[0].showName) hasShowName = true;
+              if (sName) hasShowName = true;
             }
           }
           var cs = '';
