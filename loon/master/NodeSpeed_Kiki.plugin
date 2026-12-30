@@ -1,0 +1,20 @@
+#!name = 节点测速@kiki
+#!desc=v1.0.0 长按节点测真实下载速度：单线程看单连接吞吐（视频卡不卡看这个），多线程看总带宽。不用切换策略组，不启用 MITM。
+#!author=kiki0-zz
+#!tag=工具,测速
+#!system=iOS
+#!loon_version=3.5.1(983)
+#!homepage=https://github.com/kiki0-zz/QX_rules
+#!icon=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Speedtest.png
+
+# Kiki 的节点测速工具。安装后在 Loon「节点」页面长按某个节点使用。
+# 测速请求通过 $httpClient 的 node 参数钉在所选节点上，不改变任何策略组选择。
+# 测速源为 Cloudflare speed.cloudflare.com __down 端点，默认每次消耗 25 MB 流量。
+
+[Argument]
+size_mb = select,10,25,50,type=number,tag=测速数据量（MB）,desc=越大越准，流量消耗也越大
+conns = select,2,4,8,type=number,tag=多线程并发数
+
+[Script]
+generic then script("https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/js/node_speed_kiki.js", "{\"mode\":\"single\",\"size_mb\":${size_mb}}") with tag="节点测速 · 单线程", img_url="speedometer.system", timeout=70
+generic then script("https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/js/node_speed_kiki.js", "{\"mode\":\"multi\",\"size_mb\":${size_mb},\"conns\":${conns}}") with tag="节点测速 · 多线程", img_url="speedometer.system", timeout=70
