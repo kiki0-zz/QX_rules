@@ -35,7 +35,7 @@ Loon 分流规则、去广告与功能插件集合，由 [@kiki](https://github.
 | Meta分流@kiki | Meta / Muse 分流：Muse App、网页、Meta 登录统一代理 | 不需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/Muse_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/Muse_Kiki.plugin) |
 | 节点IP风险检测@kiki | 集成 Net.Coffee 风险评分、历史滥用分、场景适用、黑名单、入口/落地链路与地理坐标，长按节点触发 | 不需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/IPRisk_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/IPRisk_Kiki.plugin) |
 | 节点测速@kiki | 长按节点测单线程/多线程真实下载速度，不用切换策略组 | 不需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/NodeSpeed_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/NodeSpeed_Kiki.plugin) |
-| 京东去广告@kiki | 极简去广告：去开屏、逛 Tab、东东/AI 球、首页营销/推荐楼层与角标、我的/消息/购物车/搜索冗余 | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/JD_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/JD_Kiki.plugin) |
+| 京东去广告@kiki | 去开屏、东东/AI 球、活动胶囊/红横幅/直播/角标、我的弹窗/浮标/游戏/底部推荐、消息优惠与推荐、购物车与搜索冗余（保留首页正常商品与我的零留白排版） | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/JD_Kiki.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/JD_Kiki.plugin) |
 | PTZone移动版@kiki | PTZone iPhone 移动端适配 | 需要 | [订阅](https://cdn.jsdelivr.net/gh/kiki0-zz/QX_rules@main/loon/master/PTZone-Mobile.plugin) | [订阅](https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/loon/master/PTZone-Mobile.plugin) |
 
 安装提示：

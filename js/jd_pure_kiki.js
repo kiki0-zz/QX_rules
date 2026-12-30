@@ -1,11 +1,12 @@
 /**
- * 京东去广告 v1.0.4（档位 2 · 极简极致版）
+ * 京东去广告 v1.0.5（Option A 修复版）
  * Dual-phase Loon script based on JD iOS 16.2.0 live captures (306-309):
- * - http-request: instant local mock for ad/splash/recommend/discovery/aigc_dongdong
- *   endpoints and strip `dcb` compression dictionary headers on `welcomeHome`.
- * - http-response: surgical cleanup for bottom tab bar (remove 逛 from both
- *   navigationOrder and modeMap.*.navigationAll, remove 东东 aiJoy & tnConfig),
- *   minimalist welcomeHome, MyJD, Messages, Cart, Search, and SecondFloor.
+ * - http-request: instant local mock for ad/splash/discovery/aigc_dongdong and
+ *   non-home recommend feeds (uniformRecommend, 0, 6), while allowing home feeds
+ *   (uniformRecommend9/9c) and stripping `dcb` headers on `welcomeHome`.
+ * - http-response: keep MyJD equityFloor_v26 & 京东服务 cardInfo intact to avoid
+ *   Taro grey-dog placeholders; keep home recommend & normal hybrid floors intact
+ *   to prevent dead offline fallback SKUs.
  * Maintainer: https://github.com/kiki0-zz/QX_rules
  */
 'use strict';
@@ -155,21 +156,13 @@
           changed = true;
         }
       } else if (fl.refId === 'equityFloor_v26' && fl.data.tnData) {
+        // 选项 A：保留资产栏子字段避免 Taro 模板渲染灰狗头/孤立箭头/空灰条，仅清角标红点
         var etd = fl.data.tnData;
-        var eqDel = ['bigSaleFloor', 'equityWhiteCard', 'concisePlusInfo'];
-        for (var e = 0; e < eqDel.length; e++) {
-          if (etd[eqDel[e]] != null) {
-            delete etd[eqDel[e]];
-            changed = true;
-          }
-        }
-        if (Array.isArray(etd.cardList) && etd.cardList.length) { etd.cardList = []; changed = true; }
-        if (Array.isArray(etd.cardListStatic) && etd.cardListStatic.length) { etd.cardListStatic = []; changed = true; }
         if (Array.isArray(etd.redDotList) && etd.redDotList.length) { etd.redDotList = []; changed = true; }
       } else if (fl.refId === 'threeInOneFloor_v26' && fl.data.tnData && Array.isArray(fl.data.tnData.nodes)) {
         var nodes = fl.data.tnData.nodes;
         var nn = nodes.length;
-        // type "2" = 互动游戏（京东小游戏 / 刮卡领京豆 / 赚红包）
+        // type "2" = 互动游戏（京东小游戏 / 刮卡领京豆 / 赚红包）：整列移除无留白
         nodes = nodes.filter(function (nd) {
           if (!nd) return false;
           var titleVal = (nd.headInfo && nd.headInfo.title && nd.headInfo.title.value) || '';
@@ -179,12 +172,7 @@
         if (nodes.length !== nn) changed = true;
         for (var j = 0; j < nodes.length; j++) {
           var nd = nodes[j];
-          // type "1" = 京东服务：去掉顶部京豆/养车营销横幅，保留服务列表
-          if (String(nd.type) === '1' && nd.cardInfo != null) {
-            delete nd.cardInfo;
-            changed = true;
-          }
-          // 钱包红点角标清理
+          // 选项 A：保留京东服务 cardInfo 避免灰狗头占位，仅清钱包红点角标
           if (Array.isArray(nd.redDotList) && nd.redDotList.length) {
             nd.redDotList = [];
             changed = true;
@@ -280,7 +268,6 @@
     if (obj.promotionTabs != null) { delete obj.promotionTabs; changed = true; }
     if (Array.isArray(obj.webViewFloorList) && obj.webViewFloorList.length) { obj.webViewFloorList = []; changed = true; }
     if (Array.isArray(obj.futureFloorList) && obj.futureFloorList.length) { obj.futureFloorList = []; changed = true; }
-    if (obj.pullRecommend) { obj.pullRecommend = 0; changed = true; }
     if (obj.pullBubble) { obj.pullBubble = 0; changed = true; }
     if (obj.backXViewSwitch) { obj.backXViewSwitch = 0; changed = true; }
     if (obj.bannerInfo) { delete obj.bannerInfo; changed = true; }
@@ -300,12 +287,18 @@
       }
     }
     if (Array.isArray(obj.floorList)) {
-      var whDrop = DROP_FLOORS.concat(['hybrid', 'recommend']);
+      // 保留 recommend 与常规 hybrid（国家补贴/品质生活/9.9包邮），仅移除大促红横幅(13849/惊喜红包)与直播(live/12629)
       var wn = obj.floorList.length;
       obj.floorList = obj.floorList.filter(function (f) {
         if (!f) return false;
-        if (whDrop.indexOf(f.type) >= 0) return false;
-        if (f.asyncBiz === 'live') return false;
+        if (DROP_FLOORS.indexOf(f.type) >= 0) return false;
+        if (f.asyncBiz === 'live' || Number(f.floorId) === 12629) return false;
+        if (Number(f.floorId) === 13849) return false;
+        if (f.type === 'hybrid' && f.content) {
+          var cs = '';
+          try { cs = JSON.stringify(f.content); } catch (e) {}
+          if (cs.indexOf('惊喜红包') >= 0 || cs.indexOf('"outBanner"') >= 0) return false;
+        }
         return true;
       });
       if (obj.floorList.length !== wn) changed = true;
