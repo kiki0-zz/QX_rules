@@ -1,0 +1,28 @@
+#!name = 京东去广告@kiki
+#!desc=v1.0.0 去开屏、首页浮层/弹窗、购物车与搜索推荐；京东新版 functionId 在请求体里，用脚本按接口清理。需 MITM。
+#!author=kiki0-zz
+#!tag=去广告,京东
+#!system=iOS
+#!loon_version=3.5.1(983)
+#!homepage=https://github.com/kiki0-zz/QX_rules
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/c8/bd/b9/c8bdb98a-7a65-0296-8359-5bc479668328/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/512x512bb.jpg
+
+# Kiki 的京东去广告插件，基于 2026-12-30 京东 16.2.0 实机抓包。
+# 新版京东 functionId 在 POST 请求体中，URL Rewrite 匹配不到，故用响应脚本处理。
+# 只处理广告/推荐接口，不动下单、支付、订单、登录。
+
+[Script]
+http-response ^https?:\/\/api\.m\.jd\.com\/client\.action script-path=https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/js/jd_pure_kiki.js, requires-body=true, timeout=10, tag=京东去广告@kiki
+
+[Rewrite]
+# 广告交换平台实时竞价开屏
+^https?:\/\/(bdsp-x|dsp-x)\.jd\.com\/adx\/ reject
+# 开屏大图（精确尺寸，勿通配 360buyimg，会误伤商品图）
+^https?:\/\/m\.360buyimg\.com\/mobilecms\/s1125x2436_jfs reject-200
+# 广告曝光/跳转短链
+^https?:\/\/sh\.jd\.com\/[dj]\/ reject-200
+# 登录页推广位
+^https?:\/\/api\.m\.jd\.com\/\?loginType=11 reject-dict
+
+[MITM]
+hostname = api.m.jd.com, m.360buyimg.com, bdsp-x.jd.com, dsp-x.jd.com, sh.jd.com
