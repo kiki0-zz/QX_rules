@@ -1,5 +1,5 @@
 #!name = 京东去广告@kiki
-#!desc=v1.0.1 极简全面去广告基础修复版：去开屏、XView 弹窗模板、广告短链、搜索广告带与首页/购物车/搜索推荐；补 HTTPDNS 与 QUIC 拦截、修复 sh.jd.com/d 与根路径 api.m.jd.com/ 漏网。需 MITM，待配合冷启动抓包补全 v1.0.2。
+#!desc=v1.0.2 极简去广告推进版：拦 api.m.jd.com 非 HTTPS 的 443 私有长连迫使其回退 HTTPS 进 MITM；修复 sh.jd.com/d? 带参数漏网；拦 XView/弹窗 Lottie/东东动效/推荐流直播角标与二楼推广。需 MITM。
 #!author=kiki0-zz
 #!tag=去广告,京东
 #!system=iOS
@@ -8,9 +8,9 @@
 #!date=2026-12-30
 #!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/c8/bd/b9/c8bdb98a-7a65-0296-8359-5bc479668328/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/512x512bb.jpg
 
-# Kiki 的京东去广告插件（极简极致版方向），基于 2026-12-30 京东 16.2.0 实机抓包。
-# 新版京东 functionId 多在 POST 请求体中，URL Rewrite 匹配不到，故用响应脚本处理。
-# 只处理广告/弹窗/推荐模块，不动下单、支付、订单、登录与历史比价。
+# Kiki 的京东去广告插件（极简极致版），基于 2026-12-30 京东 16.2.0 实机抓包。
+# 抓包确认 JD 16.2.0 主业务 api.m.jd.com:443 会走非 HTTPS 私有 TCP 长连接绕过 MITM，
+# 故增加 DEST-PORT 443 + NOT(HTTPS) 拦截迫使其回退标准 HTTPS，并由脚本按 functionId 清理。
 # 勿与可莉 JD_remove_ads.lpx 等其他京东去广告插件同时启用（可保留 JD_Price.lpx）。
 
 [Rule]
@@ -19,6 +19,8 @@ DOMAIN,dns.jd.com,REJECT-NO-DROP
 # 拦截 QUIC，迫使核心接口与静态资源走 HTTPS 进入 MITM
 AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,360buyimg.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+# 拦截 api.m.jd.com 非 HTTPS 的 443 私有长连接，迫使其回退标准 HTTPS 进 MITM
+AND,((DOMAIN,api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
 
 [Script]
 # 覆盖 /client.action 与根路径 /（脚本内跳过 OPTIONS 预检）
@@ -31,10 +33,14 @@ http-response ^https?:\/\/api\.m\.jd\.com\/(?:client\.action(?:[/?]|$)|$|\?) scr
 ^https?:\/\/m\.360buyimg\.com\/mobilecms\/s(?:1125x2436|1170x2532|1179x2556|1206x2622|1242x2688|1284x2778|1290x2796|1320x2868)_jfs reject-200
 # XView 营销弹窗/浮层模板 JSON
 ^https?:\/\/storage\.360buyimg\.com\/xview\/ reject-dict
+# 弹窗/东东悬浮动效与推荐流直播角标
+^https?:\/\/storage\.jd\.com\/sh-video\/lottie\/popupWindowLottieNew\.json(?:\?|$) reject-dict
+^https?:\/\/storage\.360buyimg\.com\/public-jtc\/dongdong\/(?:nav_bar_lottie|dong_greeting_lottie_new)\.json(?:\?|$) reject-dict
+^https?:\/\/storage\.360buyimg\.com\/jdmonitor\/uniformRecommend_live_icon\.json(?:\?|$) reject-dict
 # 搜索结果广告带资源包
 ^https?:\/\/storage\.jd\.com\/mpaas2-public\/product\/\d+\/search_result_belt_ad_ reject-200
-# 广告曝光/跳转短链（兼容无末尾斜杠 /d）
-^https?:\/\/sh\.jd\.com\/[dj](?:\/|$) reject-dict
+# 广告曝光/跳转短链（兼容 /d?fl=... 与无末尾斜杠 /d）
+^https?:\/\/sh\.jd\.com\/[dj](?:[/?]|$) reject-dict
 # 京东调试诊断上报
 ^https?:\/\/\w{32}\.jddebug\.com\/diagnose(?:\?|$) reject-200
 # 登录页推广位

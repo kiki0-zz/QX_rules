@@ -1,5 +1,5 @@
 /**
- * 京东去广告 v1.0.1
+ * 京东去广告 v1.0.2
  * JD 16.x puts functionId in the POST body or query string, so this script
  * extracts functionId safely and cleans ad/popup/recommendation responses.
  * Maintainer: https://github.com/kiki0-zz/QX_rules
@@ -25,6 +25,8 @@
     'getBubbleFrequencyRuleInfo',
     'cornerCarousel',
     'xview2Config',
+    'babelGetGuideTips',
+    'queryPagePopWindow',
     'cartCouponRecommendGoods',
     'intelligentRecommendSku',
     'obtainGrowingInfo',
@@ -43,6 +45,18 @@
   var obj;
   try { obj = JSON.parse(body); } catch (e) { $done({}); return; }
   var changed = false;
+
+  if (fid === 'secondFloor' && obj && obj.data && typeof obj.data === 'object') {
+    var sfKeys = ['recommendFloor', 'greetingFloor', 'remindFloor', 'remindFloorV3', 'pullText'];
+    for (var i = 0; i < sfKeys.length; i++) {
+      if (obj.data[sfKeys[i]] != null) {
+        obj.data[sfKeys[i]] = null;
+        changed = true;
+      }
+    }
+    $done(changed ? { body: JSON.stringify(obj) } : {});
+    return;
+  }
 
   var DROP_FLOORS = [
     'bottomXview',
