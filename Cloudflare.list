@@ -1,6 +1,6 @@
 # NAME: Cloudflare
 # AUTHOR: kiki
-# UPDATED: 2026-12-28
+# UPDATED: 2026-12-30
 # TOTAL: 58
 # Sources: https://developers.cloudflare.com/api/ ; https://developers.cloudflare.com/tunnel/configuration/
 # Control-plane routing plus shared Turnstile/insights/STUN hosts (no blanket cloudflare.com or cloudflareinsights.com, no workers.dev/pages.dev or Cloudflare IP/ASN).
@@ -64,6 +64,6 @@ DOMAIN,update.cloudflare.com
 DOMAIN-SUFFIX,r2.cloudflarestorage.com
 
 # Shared Turnstile / insights / STUN
-DOMAIN,challenges.cloudflare.com
+DOMAIN-SUFFIX,challenges.cloudflare.com
 DOMAIN,static.cloudflareinsights.com
 DOMAIN,stun.cloudflare.com
