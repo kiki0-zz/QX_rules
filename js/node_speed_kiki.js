@@ -1,8 +1,10 @@
 /**
- * 节点测速 v1.0.1
+ * 节点测速 v1.0.2
  * Loon Generic script; long-press a node and run. Measures real download
  * throughput pinned to that node via $httpClient node parameter.
- * mode=single: 1 connection; mode=multi: N concurrent connections.
+ * Downloads in 2MB chunks with a hard deadline (default 15s): slow nodes
+ * stop at the deadline and report speed from completed chunks instead of
+ * hanging. mode=single: 1 connection; mode=multi: N concurrent.
  * Source: Cloudflare speed test __down endpoint.
  * Maintainer: https://github.com/kiki0-zz/QX_rules
  */
@@ -22,6 +24,7 @@
   var mode = (conf.mode === 'multi' || scriptName.indexOf('多线程') >= 0) ? 'multi' : 'single';
   var sizeMB = Number(conf.size_mb) > 0 ? Number(conf.size_mb) : 25;
   var conns = mode === 'multi' ? Math.max(2, Math.min(8, Number(conf.conns) || 4)) : 1;
+  var deadlineMs = (Number(conf.deadline_s) > 0 ? Number(conf.deadline_s) : 15) * 1000;
   var done = false;
 
   function finish(title, content) {
@@ -35,25 +38,16 @@
     return;
   }
 
-  var totalBytes = Math.round(sizeMB * 1000000);
-  var eachBytes = Math.round(totalBytes / conns);
-  var finished = 0, gotBytes = 0, errors = [];
+  var CHUNK = 2000000;
+  var targetBytes = Math.round(sizeMB * 1000000);
+  var gotBytes = 0, active = 0, errors = [];
   var t0 = Date.now();
+  var deadline = t0 + deadlineMs;
+  var timedOut = false;
 
-  function one() {
-    var url = 'https://speed.cloudflare.com/__down?bytes=' + eachBytes + '&r=' + Math.random();
-    try {
-      $httpClient.get({ url: url, node: node, timeout: 60000, headers: { 'User-Agent': 'Mozilla/5.0' } }, function (err, resp, data) {
-        if (err) errors.push(String(err).slice(0, 80));
-        else if (resp && resp.status === 200 && data) gotBytes += data.length;
-        else errors.push('HTTP ' + (resp ? resp.status : '?'));
-        if (++finished === conns) report();
-      });
-    } catch (e) {
-      errors.push(String(e).slice(0, 80));
-      if (++finished === conns) report();
-    }
-  }
+  try {
+    $notification.post('节点测速', node, (mode === 'multi' ? '多线程 ×' + conns : '单线程') + '测速中，最多 ' + (deadlineMs / 1000) + ' 秒…');
+  } catch (e) {}
 
   function report() {
     var ms = Date.now() - t0;
@@ -61,16 +55,48 @@
     var label = mode === 'multi' ? ('多线程 ×' + conns) : '单线程';
     var lines = [
       '节点：' + node,
-      '模式：' + label + ' · ' + sizeMB + ' MB',
+      '模式：' + label + ' · ' + (gotBytes / 1e6).toFixed(1) + '/' + sizeMB + ' MB',
       '速度：' + mbps.toFixed(1) + ' Mbps（' + (mbps / 8).toFixed(1) + ' MB/s）',
-      '耗时：' + (ms / 1000).toFixed(1) + ' 秒'
+      '耗时：' + (ms / 1000).toFixed(1) + ' 秒' + (timedOut ? '（已达时限，提前结束）' : '')
     ];
-    if (errors.length) lines.push('失败连接：' + errors.length + '/' + conns + '（' + errors[0] + '）');
+    if (errors.length) lines.push('失败请求：' + errors.length + '（' + errors[0] + '）');
     finish('节点测速 · ' + label, lines.join('\n'));
   }
 
-  try {
-    $notification.post('节点测速', node, (mode === 'multi' ? '多线程 ×' + conns : '单线程') + '测速中，约需几秒…');
-  } catch (e) {}
-  for (var i = 0; i < conns; i++) one();
+  function worker() {
+    if (done) return;
+    if (gotBytes >= targetBytes) { if (active === 0) report(); return; }
+    var remain = deadline - Date.now();
+    if (remain <= 0) { timedOut = true; if (active === 0) report(); return; }
+    active++;
+    var url = 'https://speed.cloudflare.com/__down?bytes=' + CHUNK + '&r=' + Math.random();
+    try {
+      $httpClient.get({ url: url, node: node, timeout: Math.min(remain, 20000), headers: { 'User-Agent': 'Mozilla/5.0' } }, function (err, resp, data) {
+        active--;
+        if (done) return;
+        if (err) {
+          if (Date.now() >= deadline) timedOut = true;
+          else errors.push(String(err).slice(0, 60));
+        } else if (resp && resp.status === 200 && data) gotBytes += data.length;
+        else errors.push('HTTP ' + (resp ? resp.status : '?'));
+        if (gotBytes >= targetBytes || Date.now() >= deadline) {
+          if (Date.now() >= deadline && gotBytes < targetBytes) timedOut = true;
+          if (active === 0) report();
+          return;
+        }
+        worker();
+      });
+    } catch (e) {
+      active--;
+      errors.push(String(e).slice(0, 60));
+      if (active === 0) report();
+    }
+  }
+
+  // Hard stop: even if a request never returns, report what we have.
+  setTimeout(function () {
+    if (!done) { timedOut = gotBytes < targetBytes; report(); }
+  }, deadlineMs + 2000);
+
+  for (var i = 0; i < conns; i++) worker();
 })();
