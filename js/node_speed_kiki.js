@@ -1,5 +1,5 @@
 /**
- * 节点测速 v1.0.2
+ * 节点测速 v1.0.3
  * Loon Generic script; long-press a node and run. Measures real download
  * throughput pinned to that node via $httpClient node parameter.
  * Downloads in 2MB chunks with a hard deadline (default 15s): slow nodes
@@ -38,7 +38,7 @@
     return;
   }
 
-  var CHUNK = 2000000;
+  var CHUNK = 5000000;
   var targetBytes = Math.round(sizeMB * 1000000);
   var gotBytes = 0, active = 0, errors = [];
   var t0 = Date.now();
@@ -53,14 +53,17 @@
     var ms = Date.now() - t0;
     var mbps = gotBytes * 8 / ms * 1000 / 1e6;
     var label = mode === 'multi' ? ('多线程 ×' + conns) : '单线程';
-    var lines = [
-      '节点：' + node,
-      '模式：' + label + ' · ' + (gotBytes / 1e6).toFixed(1) + '/' + sizeMB + ' MB',
-      '速度：' + mbps.toFixed(1) + ' Mbps（' + (mbps / 8).toFixed(1) + ' MB/s）',
-      '耗时：' + (ms / 1000).toFixed(1) + ' 秒' + (timedOut ? '（已达时限，提前结束）' : '')
-    ];
-    if (errors.length) lines.push('失败请求：' + errors.length + '（' + errors[0] + '）');
-    finish('节点测速 · ' + label, lines.join('\n'));
+    var color = mbps >= 50 ? '#099268' : (mbps >= 20 ? '#E8590C' : '#E03131');
+    var html = '<div style="font-family:-apple-system;padding:6px 2px">'
+      + '<div style="font-size:13px;color:#888">' + node + ' · ' + label + '</div>'
+      + '<div style="font-size:34px;font-weight:700;color:' + color + '">' + mbps.toFixed(1) + ' <span style="font-size:15px">Mbps</span></div>'
+      + '<div style="font-size:13px;color:#888">' + (mbps / 8).toFixed(1) + ' MB/s · 下载 ' + (gotBytes / 1e6).toFixed(1) + '/' + sizeMB + ' MB · 耗时 ' + (ms / 1000).toFixed(1) + ' 秒'
+      + (timedOut ? '（已达时限）' : '') + '</div>'
+      + (errors.length ? '<div style="font-size:12px;color:#E03131">失败请求 ' + errors.length + '：' + errors[0] + '</div>' : '')
+      + '</div>';
+    if (done) return;
+    done = true;
+    $done({ title: '节点测速 · ' + label, htmlMessage: html, icon: 'speedometer' });
   }
 
   function worker() {
@@ -92,6 +95,15 @@
       if (active === 0) report();
     }
   }
+
+  var progressTimer = setInterval(function () {
+    if (done) { clearInterval(progressTimer); return; }
+    var ms = Date.now() - t0;
+    var mbps = gotBytes * 8 / ms * 1000 / 1e6;
+    try {
+      $notification.post('节点测速中', node, '已下载 ' + (gotBytes / 1e6).toFixed(1) + '/' + sizeMB + ' MB · 当前约 ' + mbps.toFixed(1) + ' Mbps');
+    } catch (e) {}
+  }, 3000);
 
   // Hard stop: even if a request never returns, report what we have.
   setTimeout(function () {
